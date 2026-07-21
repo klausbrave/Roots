@@ -42,6 +42,13 @@ for (const label of ['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export']
 }
 if (['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export'].every((label) => html.includes(label))) pass('Primary app navigation is present.');
 
+
+const appJs = await readFile(path.join(root, 'app.js'), 'utf8');
+for (const token of ['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer']) {
+  if (!appJs.includes(token)) fail('App implementation missing expected UI feature token: ' + token);
+}
+if (['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer'].every((token) => appJs.includes(token))) pass('TreeView modes and journey rendering hooks are present.');
+
 const docs = await readdir(path.join(root, 'docs'));
 if (docs.length < 3) fail('Expected at least three docs files.'); else pass('Docs directory has starter guidance.');
 

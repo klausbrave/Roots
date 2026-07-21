@@ -13,7 +13,7 @@ npm run dev
 Open:
 
 ```text
-http://127.0.0.1:8347
+http://127.0.0.1:8350
 ```
 
 No account, database, or cloud service is required for the starter demo.
@@ -37,8 +37,8 @@ Then help me replace the sample people with my parents and grandparents.
 ## What Roots Gives You
 
 - A simple local app: Start, Tree, Journey, Workers, Sources, Export.
-- Compact pedigree, fan chart, searchable list, and profile cards.
-- A journey globe that shows births, marriages, moves, and migrations over time.
+- Pedigree, fan, and list TreeView modes with searchable, filterable, sortable person records and profile cards.
+- A Three.js journey globe that shows births, marriages, moves, and migrations over time.
 - Background worker cards for Codex research jobs with stop conditions.
 - Source-pack templates for different countries and record types.
 - Family interview prompts so relatives can supply memories and documents.
@@ -62,7 +62,7 @@ Demo story:
 1. Clone and run locally.
 2. Copy the first Codex prompt.
 3. Replace sample people or import GEDCOM.
-4. See compact tree and fan view.
+4. Compare Pedigree, Fan, and List views.
 5. Let workers create research tasks and family questions.
 6. Review proof gaps before accepting claims.
 7. Watch the family journey on the globe.

@@ -5,10 +5,18 @@
   "description": "Local-first AI-assisted genealogy starter built with Codex.",
   "type": "module",
   "scripts": {
-    "dev": "python3 -m http.server 8347",
+    "dev": "python3 -m http.server 8350",
     "verify": "node scripts/verify-roots.mjs"
   },
-  "keywords": ["genealogy", "family-tree", "codex", "gedcom", "local-first"],
-  "license": "MIT"
+  "keywords": [
+    "genealogy",
+    "family-tree",
+    "codex",
+    "gedcom",
+    "local-first"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.166.1"
+  }
 }
-
