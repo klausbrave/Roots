@@ -202,10 +202,10 @@ main { width: min(100%, 1440px); margin: 0 auto; padding: clamp(16px, 3vw, 28px)
 }
 .form-context {
   margin: -4px 0 0;
-  border: 1px solid rgba(47, 111, 78, 0.24);
+  border: 1px solid #2f7c6e;
   border-radius: 8px;
-  background: #eff6f1;
-  color: var(--accent);
+  background: #10352d;
+  color: #d8f5ed;
   padding: 10px 12px;
   font-size: 13px;
   font-weight: 760;
@@ -223,7 +223,7 @@ main { width: min(100%, 1440px); margin: 0 auto; padding: clamp(16px, 3vw, 28px)
 .notes-field {
   display: grid;
   gap: 5px;
-  color: var(--muted);
+  color: #d2dcd6;
   font-size: 12px;
   font-weight: 760;
 }
@@ -232,11 +232,28 @@ main { width: min(100%, 1440px); margin: 0 auto; padding: clamp(16px, 3vw, 28px)
 .profile-form textarea {
   width: 100%;
   min-height: 39px;
-  border: 1px solid var(--line);
+  border: 1px solid #6b8178;
   border-radius: 8px;
-  background: white;
-  color: var(--ink);
+  background: #f7faf8;
+  color: #102019;
+  color-scheme: light;
   padding: 8px 10px;
+}
+.profile-form input::placeholder,
+.profile-form textarea::placeholder {
+  color: #56645f;
+  opacity: 1;
+  font-weight: 650;
+}
+.profile-form input:hover,
+.profile-form select:hover,
+.profile-form textarea:hover { border-color: #315f55; }
+.profile-form input:focus-visible,
+.profile-form select:focus-visible,
+.profile-form textarea:focus-visible {
+  border-color: #2f7c6e;
+  outline: 3px solid #2f7c6e;
+  outline-offset: 2px;
 }
 .profile-form textarea {
   min-height: 92px;
@@ -1840,8 +1857,8 @@ button.secondary {
 
 .topbar {
   position: sticky;
-  min-height: 88px;
-  padding: 16px clamp(18px, 3.6vw, 56px);
+  min-height: 76px;
+  padding: 11px clamp(18px, 3.2vw, 48px);
   border-bottom-color: rgba(224, 173, 72, 0.18);
   background: rgba(4, 18, 15, 0.94);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.16);
@@ -1856,13 +1873,9 @@ button.secondary {
 
 .brand-mark {
   display: block;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
-  padding: 11px;
-  border: 1px solid rgba(101, 201, 189, 0.28);
-  border-radius: 13px;
-  background: rgba(101, 201, 189, 0.1);
 }
 
 .brand-copy { display: grid; gap: 1px; }
@@ -1905,7 +1918,7 @@ nav button.active:hover {
 
 main {
   width: min(100%, 1500px);
-  padding: clamp(22px, 4vw, 58px);
+  padding: clamp(22px, 3vw, 42px);
 }
 
 .panel,
@@ -1916,7 +1929,7 @@ main {
   box-shadow: var(--shadow);
 }
 
-.panel { padding: clamp(22px, 3.3vw, 44px); }
+.panel { padding: clamp(22px, 2.8vw, 38px); }
 .card { padding: 22px; box-shadow: none; }
 .card:hover { border-color: rgba(224, 173, 72, 0.38); background: var(--surface-raised); }
 
@@ -1933,12 +1946,13 @@ main {
 
 .hero {
   grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.72fr);
-  gap: clamp(18px, 3vw, 34px);
+  gap: clamp(16px, 2vw, 24px);
+  align-items: stretch;
 }
 
 .hero-copy {
   position: relative;
-  min-height: 560px;
+  min-height: 410px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1948,36 +1962,38 @@ main {
 }
 
 .hero-copy h2 {
-  max-width: 16ch;
-  margin-bottom: 22px;
-  font-size: clamp(46px, 6.4vw, 88px);
-  line-height: 0.92;
+  max-width: 18ch;
+  margin-bottom: 16px;
+  font-size: clamp(44px, 4.2vw, 60px);
+  line-height: 0.96;
 }
 
-.hero-copy .lede { max-width: 59ch; }
-.hero-actions { margin: 26px 0 36px; }
-.hero-actions button { min-height: 50px; padding-inline: 22px; }
+.hero-copy .lede { max-width: 55ch; font-size: clamp(15px, 1.35vw, 18px); line-height: 1.55; }
+.hero-actions { margin: 20px 0 26px; }
+.hero-actions button { min-height: 46px; padding-inline: 20px; }
 
-.metrics-grid { gap: 0; border-top: 1px solid var(--gold-line); padding-top: 24px; }
+.metrics-grid { gap: 0; border-top: 1px solid var(--gold-line); padding-top: 18px; }
 .stat { border-left: 1px solid var(--gold-line); padding: 2px 18px; }
 .stat:first-child { border-left: 0; padding-left: 0; }
-.stat strong { color: var(--ink); font-family: var(--serif); font-size: 38px; font-weight: 500; }
+.stat strong { color: var(--ink); font-family: var(--serif); font-size: 32px; font-weight: 500; }
 .stat span { color: var(--accent); font-size: 10px; letter-spacing: 0.13em; }
 
-.prompt-panel { background: #071511; }
+.prompt-panel { display: flex; flex-direction: column; justify-content: center; background: #071511; }
 .prompt {
-  max-height: 390px;
+  max-height: 220px;
   border: 1px solid rgba(224, 173, 72, 0.2);
   border-radius: 14px;
   background: #020b09;
   color: #d8dfd8;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
-.operating-loop { margin-top: clamp(20px, 3vw, 36px); }
+.operating-loop { margin-top: clamp(16px, 2vw, 24px); }
+.operating-loop h2 { font-size: clamp(30px, 3.2vw, 46px); }
 .loop-grid { gap: 14px; }
 .loop-step {
-  min-height: 160px;
+  min-height: 132px;
   border-color: var(--line);
   border-radius: 14px;
   background: #061713;
@@ -2145,7 +2161,7 @@ td span { color: var(--muted); }
   .tree-page,
   .review-layout,
   .review-hero { grid-template-columns: 1fr; }
-  .hero-copy { min-height: 500px; }
+  .hero-copy { min-height: 420px; }
   .profile { position: static; }
   .review-side { position: static; }
 }
@@ -2175,8 +2191,8 @@ td span { color: var(--muted); }
   nav::-webkit-scrollbar { display: none; }
   nav button { flex: 0 0 auto; padding-inline: 13px; }
   main { padding: 18px 14px 34px; }
-  .hero-copy { min-height: 470px; }
-  .hero-copy h2 { font-size: clamp(42px, 12vw, 66px); }
+  .hero-copy { min-height: auto; }
+  .hero-copy h2 { font-size: clamp(40px, 10vw, 54px); }
   .loop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tree-stage[data-mode="list"] .list-toolbar { grid-template-columns: 1fr; }
   .tree-stage[data-mode="list"] .list-toolbar label:first-child { grid-column: auto; }
@@ -2187,8 +2203,8 @@ td span { color: var(--muted); }
   .brand-lockup { width: 100%; }
   nav { width: 100%; max-width: none; }
   .panel { padding: 20px; border-radius: 15px; }
-  .hero-copy { min-height: 520px; }
-  .hero-copy h2 { font-size: 48px; }
+  .hero-copy { min-height: auto; }
+  .hero-copy h2 { font-size: 40px; }
   .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stat { padding-inline: 10px; }
   .stat strong { font-size: 28px; }

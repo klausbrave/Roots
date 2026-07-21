@@ -2,13 +2,17 @@
 
 ## Active mark
 
-Roots now uses `myfamilytree-tree-mark.svg`, the same Lucide `git-fork`
-branching-tree geometry used by the original MyFamilyTree global header. It is
-the active header and browser-tab icon, preserving visual continuity between
-the private prototype and the public-safe starter.
+Roots now uses `mockup-tree-mark.png`, the antique-gold tree-and-roots emblem
+from the MyFamilyTree concept renders. It is the active header, browser-tab,
+and Apple touch icon, preserving visual continuity with the mock-up direction.
 
-The previous generated root-ring family remains below as archived, reversible
-artwork and is no longer the active application mark.
+The earlier generated root-ring and Lucide fork families remain below as
+archived, reversible artwork and are no longer active application marks.
+
+The active emblem was reproduced from the supplied MyFamilyTree concept render
+with the built-in image-generation tool, isolated on a flat magenta background,
+then converted locally to a transparent PNG. The production master contains no
+rendered wordmark or private family material.
 
 The archived Roots mark is an original **root-ring** emblem. Three lineage rings resolve
 into downward root paths around one aqua connection point; the small central
@@ -26,8 +30,11 @@ than a literal family tree so it remains recognizable at favicon size.
 
 | File | Dimensions | Intended use |
 | --- | ---: | --- |
-| `myfamilytree-tree-mark.svg` | 24 x 24 viewBox | Active header and browser icon |
-| `myfamilytree-tree-apple-touch.png` | 180 x 180 | Active Apple touch icon |
+| `mockup-tree-mark.png` | 1254 x 1254 | Active transparent header master |
+| `mockup-tree-favicon-32.png` | 32 x 32 | Active browser favicon |
+| `mockup-tree-apple-touch.png` | 180 x 180 | Active Apple touch icon |
+| `myfamilytree-tree-mark.svg` | 24 x 24 viewBox | Archived Lucide fork mark |
+| `myfamilytree-tree-apple-touch.png` | 180 x 180 | Archived Lucide fork touch icon |
 | `roots-mark.png` | 1024 x 1024 | Transparent square master |
 | `roots-lockup.png` | 655 x 320 | Transparent horizontal header lockup |
 | `favicon-32.png` | 32 x 32 | Browser favicon |

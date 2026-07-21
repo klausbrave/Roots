@@ -8,7 +8,7 @@ const required = [
   'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md', 'docs/devpost-description.md', 'examples/sample.ged',
   'app/original-journey.js', 'app/roots-original-journey-frame.html', 'app/roots-original-journey-data.js',
   'app/place-icons.js', 'app/vendor/world-land.js', 'app/vendor/three.min.js',
-  'assets/brand/myfamilytree-tree-mark.svg', 'assets/brand/myfamilytree-tree-apple-touch.png'
+  'assets/brand/mockup-tree-mark.png', 'assets/brand/mockup-tree-favicon-32.png', 'assets/brand/mockup-tree-apple-touch.png'
 ];
 const denied = [
   'Braven' + 'boer',
@@ -66,13 +66,18 @@ for (const country of ['New Zealand', 'Netherlands', 'Australia', 'United States
 if (['New Zealand', 'Netherlands', 'Australia', 'United States'].every((country) => sampleText.includes(country))) pass('Starter source packs cover multiple countries.');
 
 const html = await readFile(path.join(root, 'index.html'), 'utf8');
+const styles = await readFile(path.join(root, 'styles.css'), 'utf8');
 for (const label of ['Start', 'Tree', 'Journey', 'Review', 'Workers', 'Sources', 'Export']) {
   if (!html.includes(label)) fail('Navigation label missing: ' + label);
 }
 if (['Start', 'Tree', 'Journey', 'Review', 'Workers', 'Sources', 'Export'].every((label) => html.includes(label))) pass('Primary app navigation is present.');
 if (!html.includes('AI-assisted family tree studio')) fail('Header should frame Roots as an AI-assisted family tree studio.'); else pass('Header frames Roots around AI-assisted family tree work.');
-if (!html.includes('assets/brand/myfamilytree-tree-mark.svg') || !html.includes('assets/brand/myfamilytree-tree-apple-touch.png')) fail('MyFamilyTree branching-tree mark is not active across application icon surfaces.'); else pass('MyFamilyTree branching-tree mark is active in the header, favicon, and Apple touch icon.');
+if (!html.includes('assets/brand/mockup-tree-mark.png') || !html.includes('assets/brand/mockup-tree-favicon-32.png') || !html.includes('assets/brand/mockup-tree-apple-touch.png')) fail('Mock-up tree emblem is not active across application icon surfaces.'); else pass('Mock-up tree emblem is active in the header, favicon, and Apple touch icon.');
 if (!html.includes('Local-first AI-assisted genealogy starter kit')) fail('Document title should use the neutral starter-kit description.'); else pass('Document title uses neutral starter-kit description.');
+for (const token of ['#102019', '#d2dcd6', '#56645f', 'outline: 3px solid #2f7c6e']) {
+  if (!styles.includes(token)) fail('Accessible CRUD form palette missing token: ' + token);
+}
+if (['#102019', '#d2dcd6', '#56645f', 'outline: 3px solid #2f7c6e'].every((token) => styles.includes(token))) pass('CRUD fields, labels, placeholders, and focus indicators use the accessible contrast palette.');
 
 
 const appJs = await readFile(path.join(root, 'app.js'), 'utf8');

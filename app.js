@@ -414,15 +414,15 @@ import * as THREE from './node_modules/three/build/three.module.js';
   navButtons.forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
 
   function renderStart() {
-    const prompt = 'You are helping me build my first family tree in Roots. Read PROJECT.md and AGENTS.md first. I may be starting from scratch, or I may already have a GEDCOM file to import. Start by helping me capture what I already know: myself, parents, grandparents, names, maiden names, dates, places, residences, migrations, photos, documents, and questions for living relatives. Keep private family data local. Do not promote guesses as facts. Create a practical first-session plan: who to add first, what to ask family, what records to look for by country, what uncertainty to track, and how each step will improve the tree and later Journey visualization.';
+    const prompt = 'Help me build my first family tree in Roots. Read PROJECT.md and AGENTS.md. Start from what I know or an imported GEDCOM. Plan who to add first, what to ask relatives, which records matter for my country, which claims remain uncertain, and what would improve the Journey. Keep private details local and never promote guesses as facts.';
     app.innerHTML = `
       <section class="hero">
         <div class="panel hero-copy">
           <p class="eyebrow">AI-assisted genealogy</p>
-          <h2>Build your first family tree, then bring it to life.</h2>
-          <p class="lede">Roots helps you start from what you know: names, memories, places, dates, photos, and family questions. Import a GEDCOM if you already have one, or build person by person from scratch.</p>
+          <h2>Build your first family tree. Bring it to life.</h2>
+          <p class="lede">Start with names, memories, places, and records. Explore the fictional sample or load a local GEDCOM, then turn the evidence into a journey across generations.</p>
           <div class="hero-actions">
-            <button id="openTree" class="primary" type="button">Start family tree</button>
+            <button id="openTree" class="primary" type="button">Explore sample tree</button>
             <button id="openJourney" type="button">Preview Journey</button>
           </div>
           <div class="metrics-grid">
