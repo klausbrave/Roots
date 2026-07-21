@@ -38,11 +38,11 @@ Then help me replace the sample people with my parents and grandparents.
 
 - A simple local app: Start, Tree, Journey, Workers, Sources, Export.
 - Pedigree, fan, and list TreeView modes with searchable, filterable, sortable person records and profile cards.
-- A Three.js journey globe that shows births, marriages, moves, and migrations over time.
+- A feature-parity Three.js Journey player with cast, feed, legend, inferred routes, unresolved-place review, and local GEDCOM playback.
 - Background worker cards for Codex research jobs with stop conditions.
 - Source-pack templates for different countries and record types.
 - Family interview prompts so relatives can supply memories and documents.
-- GEDCOM and GEDCOM X-style JSON export examples.
+- GEDCOM import/playback plus GEDCOM and GEDCOM X-style JSON export examples.
 - Privacy rules that prevent AI workers from silently turning guesses into facts.
 
 ## Why It Exists
@@ -61,11 +61,21 @@ Demo story:
 
 1. Clone and run locally.
 2. Copy the first Codex prompt.
-3. Replace sample people or import GEDCOM.
+3. Replace sample people or load `examples/sample.ged` in Journey.
 4. Compare Pedigree, Fan, and List views.
 5. Let workers create research tasks and family questions.
 6. Review proof gaps before accepting claims.
-7. Watch the family journey on the globe.
+7. Watch births, marriages, inferred moves, migrations, residences, and deaths play across the globe.
+
+## GEDCOM Journey Player
+
+Open Journey and use **Load GEDCOM** to parse a local `.ged` file in the browser. Roots does not upload the file; it builds an in-memory timeline from `INDI` and `FAM` records, including `BIRT`, `DEAT`, `RESI`, `CENS`, `IMMI`, `EMIG`, `MARR`, `DIV`, `FAMC`, and `FAMS`. Places are resolved through a starter local gazetteer; unresolved places appear in the Journey legend so contributors can extend country packs.
+
+Try the bundled fixture:
+
+```text
+examples/sample.ged
+```
 
 ## Project Structure
 
@@ -74,6 +84,7 @@ index.html                 app shell
 styles.css                 visual design
 app.js                     app logic and demo rendering
 data/sample-tree.js        fictional sample family and source packs
+examples/sample.ged         fictional GEDCOM fixture for Journey playback
 docs/codex-workers.md      worker rules and prompts
 docs/source-packs.md       country/source-pack model
 docs/demo-video-script.md  three-minute demo script

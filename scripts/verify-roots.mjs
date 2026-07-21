@@ -5,7 +5,7 @@ const root = process.cwd();
 const required = [
   'README.md', 'PROJECT.md', 'AGENTS.md', 'SECURITY.md', 'LICENSE', 'package.json',
   'index.html', 'styles.css', 'app.js', 'data/sample-tree.js',
-  'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md'
+  'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md', 'examples/sample.ged'
 ];
 const denied = ['Bravenboer', 'Leendert', 'Kales', 'R26200819', '/Users/klausbrave/dev/ancestry'];
 const errors = [];
@@ -44,10 +44,16 @@ if (['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export'].every((label) =
 
 
 const appJs = await readFile(path.join(root, 'app.js'), 'utf8');
-for (const token of ['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer']) {
+for (const token of ['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer', 'parseGedcom', 'journeyGedcom', 'journey-cast-panel', 'inferred']) {
   if (!appJs.includes(token)) fail('App implementation missing expected UI feature token: ' + token);
 }
-if (['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer'].every((token) => appJs.includes(token))) pass('TreeView modes and journey rendering hooks are present.');
+if (['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer', 'parseGedcom', 'journeyGedcom', 'journey-cast-panel', 'inferred'].every((token) => appJs.includes(token))) pass('TreeView modes and journey rendering hooks are present.');
+
+const sampleGedcom = await readFile(path.join(root, 'examples/sample.ged'), 'utf8');
+for (const token of ['0 HEAD', '0 @I1@ INDI', '1 FAM', '1 MARR', '2 PLAC Wellington, New Zealand']) {
+  if (!sampleGedcom.includes(token)) fail('Sample GEDCOM fixture missing token: ' + token);
+}
+if (['0 HEAD', '0 @I1@ INDI', '1 FAM', '1 MARR', '2 PLAC Wellington, New Zealand'].every((token) => sampleGedcom.includes(token))) pass('Sample GEDCOM fixture is present for Journey playback.');
 
 const docs = await readdir(path.join(root, 'docs'));
 if (docs.length < 3) fail('Expected at least three docs files.'); else pass('Docs directory has starter guidance.');

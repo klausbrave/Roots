@@ -27,7 +27,7 @@ npm run dev
 
 - Start: setup prompt and first-session guidance.
 - Tree: compact pedigree, fan chart, list, and profile card.
-- Journey: globe and time slider.
+- Journey: feature-parity Three.js globe, cast/feed/legend, inferred routes, unresolved-place review, and local GEDCOM playback.
 - Workers: background research job cards.
 - Sources: country/source-pack guidance.
 - Export: GEDCOM and GEDCOM X-style sample export.

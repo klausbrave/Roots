@@ -1,0 +1,93 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+1 SOUR Roots
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Mara /Ellis/
+1 SEX F
+1 FAMC @F1@
+1 BIRT
+2 DATE 18 APR 1992
+2 PLAC Wellington, New Zealand
+1 RESI
+2 DATE 2026
+2 PLAC Auckland, New Zealand
+0 @I2@ INDI
+1 NAME Simon /Ellis/
+1 SEX M
+1 FAMS @F1@
+1 FAMC @F3@
+1 BIRT
+2 DATE 12 SEP 1964
+2 PLAC Dunedin, New Zealand
+0 @I3@ INDI
+1 NAME Ana /Rangi/
+1 SEX F
+1 FAMS @F1@
+1 FAMC @F4@
+1 BIRT
+2 DATE 2 FEB 1966
+2 PLAC Rotorua, New Zealand
+0 @I4@ INDI
+1 NAME Arthur /Ellis/
+1 SEX M
+1 FAMS @F3@
+1 BIRT
+2 DATE 1934
+2 PLAC Christchurch, New Zealand
+1 IMMI
+2 DATE 1952
+2 PLAC Lyttelton, New Zealand
+1 DEAT
+2 DATE 2011
+2 PLAC Dunedin, New Zealand
+0 @I5@ INDI
+1 NAME Rose /Morgan/
+1 SEX F
+1 FAMS @F3@
+1 BIRT
+2 DATE 1938
+2 PLAC Dunedin, New Zealand
+1 DEAT
+2 DATE 2019
+2 PLAC Dunedin, New Zealand
+0 @I6@ INDI
+1 NAME Emi /Rangi/
+1 SEX M
+1 FAMS @F4@
+1 BIRT
+2 DATE 1935
+2 PLAC Rotorua, New Zealand
+1 DEAT
+2 DATE 2004
+2 PLAC Rotorua, New Zealand
+0 @I7@ INDI
+1 NAME Lena /de Vries/
+1 SEX F
+1 FAMS @F4@
+1 BIRT
+2 DATE 1940
+2 PLAC Rotterdam, Netherlands
+1 IMMI
+2 DATE 1958
+2 PLAC Auckland, New Zealand
+1 DEAT
+2 DATE 2016
+2 PLAC Rotorua, New Zealand
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+1 MARR
+2 DATE 9 JAN 1988
+2 PLAC Wellington, New Zealand
+0 @F3@ FAM
+1 HUSB @I4@
+1 WIFE @I5@
+1 CHIL @I2@
+0 @F4@ FAM
+1 HUSB @I6@
+1 WIFE @I7@
+1 CHIL @I3@
+0 TRLR
