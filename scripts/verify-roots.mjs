@@ -5,11 +5,17 @@ const root = process.cwd();
 const required = [
   'README.md', 'PROJECT.md', 'AGENTS.md', 'SECURITY.md', 'LICENSE', 'package.json',
   'index.html', 'styles.css', 'app.js', 'data/sample-tree.js',
-  'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md', 'examples/sample.ged',
+  'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md', 'docs/devpost-description.md', 'examples/sample.ged',
   'app/original-journey.js', 'app/roots-original-journey-frame.html', 'app/roots-original-journey-data.js',
   'app/place-icons.js', 'app/vendor/world-land.js', 'app/vendor/three.min.js'
 ];
-const denied = ['Bravenboer', 'Leendert', 'Kales', 'R26200819', '/Users/klausbrave/dev/ancestry'];
+const denied = [
+  'Braven' + 'boer',
+  'Leen' + 'dert',
+  'Ka' + 'les',
+  'R2620' + '0819',
+  ['/Users', 'klausbrave', 'dev', 'ancestry'].join('/'),
+];
 const errors = [];
 const checks = [];
 function pass(message) { checks.push(message); }
@@ -25,7 +31,27 @@ for (const file of required) {
   try { combined += '\n--- ' + file + ' ---\n' + await readFile(path.join(root, file), 'utf8'); } catch {}
 }
 for (const token of denied) if (combined.includes(token)) fail('Denied private token appears in public starter: ' + token);
-if (!denied.some((token) => combined.includes(token))) pass('No denied private-project tokens found.');
+const safetyExtensions = new Set(['.html', '.js', '.json', '.md', '.mjs', '.txt', '.css', '.ged']);
+const safetyExclusions = new Set(['.git', 'node_modules', '.playwright-cli', 'output', 'dist']);
+async function publicTextFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    if (safetyExclusions.has(entry.name)) continue;
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await publicTextFiles(absolute));
+    else if (safetyExtensions.has(path.extname(entry.name).toLowerCase())) files.push(absolute);
+  }
+  return files;
+}
+const publicFiles = await publicTextFiles(root);
+const privateTokenHits = [];
+for (const file of publicFiles) {
+  const text = await readFile(file, 'utf8');
+  for (const token of denied) if (text.includes(token)) privateTokenHits.push(`${path.relative(root, file)}: ${token}`);
+}
+for (const hit of privateTokenHits) fail('Denied private token appears in public text: ' + hit);
+if (!privateTokenHits.length) pass(`No denied private-project tokens found across ${publicFiles.length} public text files.`);
 
 const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 if (packageJson.scripts?.verify !== 'node scripts/verify-roots.mjs') fail('package.json verify script is missing.'); else pass('Verify script is wired.');
@@ -39,10 +65,10 @@ for (const country of ['New Zealand', 'Netherlands', 'Australia', 'United States
 if (['New Zealand', 'Netherlands', 'Australia', 'United States'].every((country) => sampleText.includes(country))) pass('Starter source packs cover multiple countries.');
 
 const html = await readFile(path.join(root, 'index.html'), 'utf8');
-for (const label of ['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export']) {
+for (const label of ['Start', 'Tree', 'Journey', 'Review', 'Workers', 'Sources', 'Export']) {
   if (!html.includes(label)) fail('Navigation label missing: ' + label);
 }
-if (['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export'].every((label) => html.includes(label))) pass('Primary app navigation is present.');
+if (['Start', 'Tree', 'Journey', 'Review', 'Workers', 'Sources', 'Export'].every((label) => html.includes(label))) pass('Primary app navigation is present.');
 if (!html.includes('AI-assisted family tree studio')) fail('Header should frame Roots as an AI-assisted family tree studio.'); else pass('Header frames Roots around AI-assisted family tree work.');
 if (!html.includes('Local-first AI-assisted genealogy starter kit')) fail('Document title should use the neutral starter-kit description.'); else pass('Document title uses neutral starter-kit description.');
 
@@ -52,6 +78,10 @@ for (const token of ['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserve
   if (!appJs.includes(token)) fail('App implementation missing expected UI feature token: ' + token);
 }
 if (['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer', 'parseGedcom', 'journeyGedcom', 'journey-cast-panel', 'inferred', 'buildOriginalJourneyData', 'ROOTS_JOURNEY_IMPORT_GEDCOM', 'roots-original-journey-frame'].every((token) => appJs.includes(token))) pass('TreeView modes and original Journey rendering hooks are present.');
+for (const token of ['renderReview', 'proofGapForClaim', 'reviewDecisionKey', 'negativeSearches', 'acceptanceRule', 'falsificationRule']) {
+  if (!appJs.includes(token) && !sampleText.includes(token)) fail('Evidence review implementation missing token: ' + token);
+}
+if (['claims', 'citations', 'sources', 'reviewQueue', 'negativeSearches', 'acceptanceRule', 'falsificationRule'].every((token) => sampleText.includes(token)) && ['renderReview', 'proofGapForClaim', 'reviewDecisionKey'].every((token) => appJs.includes(token))) pass('Claims, citations, proof gaps, negative searches, and local human review are implemented.');
 const originalJourney = await readFile(path.join(root, 'app/original-journey.js'), 'utf8');
 const journeyFrame = await readFile(path.join(root, 'app/roots-original-journey-frame.html'), 'utf8');
 const worldLand = await readFile(path.join(root, 'app/vendor/world-land.js'), 'utf8');

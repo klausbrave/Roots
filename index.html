@@ -3,20 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04120f">
   <title>Roots - Local-first AI-assisted genealogy starter kit</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20260722-responsive-2">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=20260722-archive-brand">
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <p class="eyebrow">AI-assisted family tree studio</p>
-      <h1>Roots</h1>
+    <div class="brand-lockup" aria-label="Roots family archive">
+      <img class="brand-mark" src="assets/brand/roots-mark.png" alt="">
+      <div class="brand-copy">
+        <h1>Roots</h1>
+        <p>AI-assisted family tree studio</p>
+      </div>
     </div>
     <nav aria-label="Primary">
       <button data-view="start" class="active">Start</button>
       <button data-view="tree">Tree</button>
       <button data-view="journey">Journey</button>
+      <button data-view="review">Review</button>
       <button data-view="workers">Workers</button>
       <button data-view="sources">Sources</button>
       <button data-view="export">Export</button>
@@ -24,6 +30,6 @@
   </header>
   <main id="app" tabindex="-1"></main>
   <script src="data/sample-tree.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=20260722-review-brand"></script>
 </body>
 </html>

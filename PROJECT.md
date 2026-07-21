@@ -11,6 +11,7 @@ Help a user build their first family tree from what they know, or continue from 
 | Concern | File |
 | --- | --- |
 | Sample people and relationships | `data/sample-tree.js` |
+| Fictional claims, sources, citations, proof gaps, and review queue | `data/sample-tree.js` |
 | App UI | `index.html`, `styles.css`, `app.js` |
 | Worker operating rules | `AGENTS.md`, `docs/codex-workers.md` |
 | Source-pack model | `docs/source-packs.md` |
@@ -27,7 +28,8 @@ npm run dev
 
 - Start: the first-family-tree workflow and first-session prompt.
 - Journey: feature-parity Three.js globe, cast/feed/legend, inferred routes, unresolved-place review, and local GEDCOM playback.
-- Tree: compact pedigree, fan chart, list, and profile card for building and refining genealogy people and facts.
+- Tree: compact pedigree, fan chart, list, and read-only profile card for inspecting genealogy people and facts in the current sample data.
+- Review: fictional claims, citations, contradictions, negative searches, proof gaps, and browser-local human decisions that never silently rewrite canonical facts.
 - Workers: bounded research job cards that produce reviewed tree upgrade candidates.
 - Sources: country/source-pack guidance for records that improve dates, places, names, relationships, residences, migrations, and confidence.
 - Export: GEDCOM and GEDCOM X-style sample export for keeping the repaired artifact portable.

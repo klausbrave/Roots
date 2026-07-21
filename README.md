@@ -37,10 +37,11 @@ Then help me replace the sample people with my parents and grandparents.
 
 ## What Roots Gives You
 
-- A simple local app: Start, Journey, Tree, Workers, Sources, Export.
+- A simple local app: Start, Journey, Tree, Review, Workers, Sources, Export.
 - A family-tree-first operating loop: start from scratch or import GEDCOM, inspect, research, replay, export.
 - A feature-parity Three.js Journey player with cast, feed, legend, inferred routes, unresolved-place review, and local GEDCOM playback.
-- Pedigree, fan, and list TreeView modes with searchable, filterable, sortable person records and profile cards.
+- Pedigree, fan, and list TreeView modes with searchable, filterable, sortable sample records and read-only profile cards.
+- An evidence Review queue with claims, citations, source quality, proof gaps, contradictions, negative searches, acceptance/falsification rules, and browser-local human decisions.
 - Background worker cards for AI-assisted research jobs that produce tree upgrade candidates with stop conditions.
 - Source-pack templates for different countries and record types that explain which fields and Journey gaps each source can improve.
 - Family interview prompts so relatives can supply memories and documents.
@@ -65,8 +66,8 @@ Demo story:
 2. Copy the first AI prompt.
 3. Add the first people in Tree, or load `examples/sample.ged` in Journey and watch the initial replay.
 4. Use Pedigree, Fan, and List views to spot weak facts.
-5. Let workers create source orders, research tasks, and family questions.
-6. Review proof gaps before accepting tree upgrades.
+5. Use worker briefs to frame source orders, research tasks, and family questions.
+6. Review citations, contradictions, negative searches, and proof gaps before accepting tree upgrades.
 7. Replay the improved births, marriages, inferred moves, migrations, residences, and deaths across the globe.
 
 ## GEDCOM Journey Player
@@ -92,6 +93,7 @@ examples/sample.ged         fictional GEDCOM fixture for Journey playback
 docs/codex-workers.md      AI worker rules and prompts
 docs/source-packs.md       country/source-pack model
 docs/demo-video-script.md  three-minute demo script
+docs/devpost-description.md ready-to-paste, implementation-accurate submission copy
 scripts/verify-roots.mjs   static safety and integrity checks
 ```
 

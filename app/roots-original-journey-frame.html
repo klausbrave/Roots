@@ -8,20 +8,20 @@
 <style>
   :root {
     --journey-shell-clearance: 0px;
-    --bg: #05070f;
-    --panel: rgba(13, 17, 30, .78);
-    --panel-solid: #0d111e;
-    --line: rgba(122, 138, 180, .18);
-    --ink: #e8ecf6;
-    --ink-soft: #8d97b4;
-    --gold: #e8c47a;
-    --gold-soft: rgba(232, 196, 122, .5);
+    --bg: #020b09;
+    --panel: rgba(8, 26, 22, .82);
+    --panel-solid: #0b211b;
+    --line: rgba(101, 201, 189, .2);
+    --ink: #f4efe4;
+    --ink-soft: #aab8b1;
+    --gold: #e0ad48;
+    --gold-soft: rgba(224, 173, 72, .5);
     --birth: #ffd98a;
     --marriage: #ff9eb2;
     --divorce: #c9a1ae;
     --death: #9aa7c7;
     --migration: #7ee0d2;
-    --inferred: #8d97b4;
+    --inferred: #8ca59e;
     --confirmed: #7cb08a;
     --probable: #d4a83a;
     --uncertain: #c47a52;
@@ -83,7 +83,7 @@
     position: fixed; top: var(--journey-shell-clearance); left: 0; right: 0; z-index: 10;
     display: flex; align-items: flex-start; justify-content: space-between;
     padding: 18px 22px; pointer-events: none;
-    background: linear-gradient(to bottom, rgba(5,7,15,.85), transparent);
+    background: linear-gradient(to bottom, rgba(2,11,9,.9), transparent);
   }
   #hud-top .left h1 {
     font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: .02em;
@@ -114,7 +114,7 @@
   #year-display .yr {
     font-family: var(--serif); font-size: 58px; font-weight: 600;
     letter-spacing: .06em; line-height: 1;
-    color: var(--ink); text-shadow: 0 0 30px rgba(232,196,122,.25), 0 2px 12px rgba(0,0,0,.8);
+    color: var(--ink); text-shadow: 0 0 30px rgba(224,173,72,.22), 0 2px 12px rgba(0,0,0,.8);
     font-variant-numeric: tabular-nums;
   }
   #year-display .season { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-soft); margin-top: 4px; }
@@ -153,7 +153,7 @@
   .place-badge {
     position: absolute; transform: translate(-50%, -50%);
     width: 30px; height: 30px; border-radius: 50%;
-    background: rgba(13, 17, 30, .82);
+    background: rgba(8, 26, 22, .86);
     border: 1px solid var(--gold-soft);
     box-shadow: 0 0 14px rgba(232, 196, 122, .25), 0 2px 8px rgba(0, 0, 0, .6);
     color: var(--gold);
@@ -166,7 +166,7 @@
   #hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 12;
     padding: 10px 20px 16px;
-    background: linear-gradient(to top, rgba(5,7,15,.92) 60%, transparent);
+    background: linear-gradient(to top, rgba(2,11,9,.94) 60%, transparent);
   }
   #timeline-wrap { max-width: 1100px; margin: 0 auto; }
   #controls {
@@ -302,7 +302,7 @@
   /* ---- intro overlay ---- */
   #intro {
     position: fixed; top: var(--journey-shell-clearance); right: 0; bottom: 0; left: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at center, rgba(5,7,15,.5), rgba(5,7,15,.92));
+    background: radial-gradient(ellipse at center, rgba(8,26,22,.55), rgba(2,11,9,.94));
     transition: opacity .8s; text-align: center;
   }
   #intro.gone { opacity: 0; pointer-events: none; }
@@ -329,7 +329,7 @@
     border: 1px solid var(--gold-soft); color: var(--gold); background: transparent;
     border-radius: 99px; padding: 12px 34px; transition: background .2s;
   }
-  #intro button:hover { background: rgba(232,196,122,.1); }
+  #intro button:hover { background: rgba(224,173,72,.1); }
   #intro .skip { display: block; margin: 14px auto 0; border: none; font-size: 11px; color: var(--ink-soft); text-transform: none; letter-spacing: .04em; }
 
   .journey-canvas #stage,
@@ -363,7 +363,7 @@
       border: 1px solid var(--line);
       border-left: 0;
       border-radius: 0 14px 14px 0;
-      background: rgba(13, 17, 30, .86);
+      background: rgba(8, 26, 22, .88);
       box-shadow: 18px 0 45px rgba(0, 0, 0, .28);
       backdrop-filter: blur(12px);
     }

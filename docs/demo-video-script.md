@@ -20,9 +20,9 @@ Load `examples/sample.ged`, show the globe, feed, cast, legend, inferred routes,
 
 Show compact tree, fan view, list search, and profile fields for birth, death, marriage, maiden name, residences, confidence, and notes. Explain that these views build the structured tree behind the replay.
 
-## 2:05-2:35 Worker Board
+## 2:05-2:35 Evidence Review And Worker Board
 
-Show background worker cards. Each names the GEDCOM field or Journey gap it can upgrade, plus privacy class and stop condition. AI can do the grunt work, but it does not silently promote facts.
+Show the Review queue: claims, citations, source quality, proof gaps, contradictory evidence, a preserved negative search, and explicit accept/reject/defer controls. Make one browser-local decision and show that canonical sample data stays unchanged. Then show the worker cards: each names the tree/Journey gap it can upgrade, plus privacy class and stop condition. AI can prepare the work, but it does not silently promote facts.
 
 ## 2:35-3:00 Why It Matters
 

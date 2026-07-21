@@ -16,6 +16,8 @@ import * as THREE from './node_modules/three/build/three.module.js';
   let journeyFrame = null;
   let journeyCleanup = null;
   let importedJourneyDataset = null;
+  const reviewDecisionKey = 'roots-review-decisions-v1';
+  let reviewDecisions = loadReviewDecisions();
 
   tree.relationships
     .filter((rel) => rel.type === 'parent-child')
@@ -80,6 +82,27 @@ import * as THREE from './node_modules/three/build/three.module.js';
     if (journeyCleanup) journeyCleanup();
     journeyCleanup = null;
   }
+  function loadReviewDecisions() {
+    try { return JSON.parse(localStorage.getItem(reviewDecisionKey) || '{}'); } catch { return {}; }
+  }
+  function saveReviewDecision(reviewId, state) {
+    reviewDecisions = { ...reviewDecisions, [reviewId]: { state, decidedAt: new Date().toISOString() } };
+    localStorage.setItem(reviewDecisionKey, JSON.stringify(reviewDecisions));
+  }
+  function sourceById(id) { return (tree.sources || []).find((source) => source.id === id); }
+  function citationById(id) { return (tree.citations || []).find((citation) => citation.id === id); }
+  function claimById(id) { return (tree.claims || []).find((claim) => claim.id === id); }
+  function proofGapForClaim(claim) {
+    const sources = (claim.citationIds || []).map(citationById).filter(Boolean).map((citation) => sourceById(citation.sourceId)).filter(Boolean);
+    const independentRoots = new Set(sources.map((source) => source.derivationRoot).filter(Boolean));
+    const independentInformants = new Set(sources.map((source) => source.informant).filter(Boolean));
+    const qualifyingSource = sources.some((source) => source.sourceClass === 'original' && source.informationClass === 'primary' && source.evidenceType === 'direct');
+    const sufficientlyIndependent = independentRoots.size >= 2 && independentInformants.size >= 2;
+    if (claim.confidence !== 'confirmed') return { level: claim.confidence, message: `Confidence is ${claim.confidence}; human review is still required.` };
+    if (!sources.length) return { level: 'high', message: 'Confirmed claim has no citation.' };
+    if (!qualifyingSource && !sufficientlyIndependent) return { level: 'high', message: `Confirmed claim rests on ${independentRoots.size} independent evidence stream(s).` };
+    return null;
+  }
 
   function setView(view) {
     setDynamicCleanups();
@@ -89,6 +112,7 @@ import * as THREE from './node_modules/three/build/three.module.js';
     if (view === 'start') renderStart();
     if (view === 'tree') renderTree();
     if (view === 'journey') renderJourney();
+    if (view === 'review') renderReview();
     if (view === 'workers') renderWorkers();
     if (view === 'sources') renderSources();
     if (view === 'export') renderExport();
@@ -124,7 +148,7 @@ import * as THREE from './node_modules/three/build/three.module.js';
           <div>
             <p class="eyebrow">Operating model</p>
             <h2>Start with people, then deepen the evidence.</h2>
-            <p class="lede compact-lede">Tree editing, source packs, AI workers, interviews, GEDCOM, and Journey are parts of one workflow: build a family tree, keep uncertainty visible, verify facts with sources, and replay the story when the data is ready.</p>
+            <p class="lede compact-lede">Tree views, source packs, AI worker briefs, interviews, GEDCOM, and Journey are parts of one workflow: build a family tree with your local files and AI assistant, keep uncertainty visible, verify facts with sources, and replay the story when the data is ready.</p>
           </div>
         </div>
         <div class="loop-grid">
@@ -172,7 +196,7 @@ import * as THREE from './node_modules/three/build/three.module.js';
           <div class="section-header">
             <div>
               <p class="eyebrow">TreeView</p>
-              <h2>Build and refine the family tree</h2>
+              <h2>Inspect and refine the family tree</h2>
               <p class="lede compact-lede">Use pedigree, fan, and list views to work with genealogy facts as explicit GEDCOM-compatible fields: names, dates, places, relationships, residences, confidence, and proof gaps.</p>
             </div>
             <button id="profileToggle" class="ghost" type="button" aria-expanded="${profileOpen}">${profileOpen ? 'Hide profile' : 'Show profile'}</button>
@@ -2345,6 +2369,32 @@ import * as THREE from './node_modules/three/build/three.module.js';
 
   function renderWorkers() {
     app.innerHTML = `<section class="panel"><p class="eyebrow">Family research queue</p><h2>Background workers gather evidence for the tree</h2><p class="lede">Workers plan searches, summarize records, prepare review briefs, and identify which names, dates, places, relationships, residences, migrations, and sources would make the tree and Journey more complete. They stop at access, payment, privacy, and proof boundaries.</p><div class="grid">${tree.workers.map((worker) => `<article class="card"><span class="worker-state ${escapeHtml(worker.state)}">${escapeHtml(worker.state)}</span><h3>${escapeHtml(worker.title)}</h3><p><strong>Tree upgrade:</strong> ${escapeHtml(worker.claim)}</p><p><strong>Stop condition:</strong> ${escapeHtml(worker.stop)}</p><p><strong>Privacy:</strong> ${escapeHtml(worker.privacy)}</p></article>`).join('')}</div></section>`;
+  }
+  function renderReview() {
+    const claims = tree.claims || [];
+    const queue = tree.reviewQueue || [];
+    const gaps = claims.map((claim) => ({ claim, gap: proofGapForClaim(claim) })).filter((item) => item.gap);
+    const decisions = queue.filter((item) => reviewDecisions[item.id]).length;
+    app.innerHTML = `<section class="review-page">
+      <div class="panel review-hero">
+        <div><p class="eyebrow">Evidence review</p><h2>A search hit is not a fact.</h2><p class="lede compact-lede">Claims, citations, proof gaps, contradictions, and negative searches stay visible until a person decides what belongs in the canonical tree. Decisions below are stored only in this browser and never rewrite sample facts.</p></div>
+        <div class="review-metrics"><div><strong>${queue.length}</strong><span>review items</span></div><div><strong>${gaps.length}</strong><span>proof gaps</span></div><div><strong>${decisions}</strong><span>local decisions</span></div></div>
+      </div>
+      <div class="review-layout">
+        <section class="panel"><div class="section-header"><div><p class="eyebrow">Human review queue</p><h3>Proposed and disputed upgrades</h3></div></div><div class="review-list">${queue.map((item) => {
+          const claim = claimById(item.claimId);
+          const local = reviewDecisions[item.id];
+          const state = local?.state || item.state;
+          const citations = (claim?.citationIds || []).map(citationById).filter(Boolean);
+          return `<article class="review-card" data-review-id="${escapeHtml(item.id)}"><div class="review-card-head"><span class="worker-state ${escapeHtml(state)}">${escapeHtml(state)}</span><span class="badge">${escapeHtml(item.priority)} priority</span></div><h3>${escapeHtml(claim?.label || item.question)}</h3><p>${escapeHtml(item.question)}</p><dl class="review-contract"><dt>GEDCOM upgrade</dt><dd>${escapeHtml(claim?.gedcomField)}</dd><dt>Journey payoff</dt><dd>${escapeHtml(claim?.journeyGap)}</dd><dt>Accept when</dt><dd>${escapeHtml(item.acceptanceRule)}</dd><dt>Reject when</dt><dd>${escapeHtml(item.falsificationRule)}</dd><dt>Next action</dt><dd>${escapeHtml(item.nextAction)}</dd><dt>Stop</dt><dd>${escapeHtml(item.stopCondition)}</dd></dl><details><summary>${citations.length} citation${citations.length === 1 ? '' : 's'} and reasoning</summary><p>${escapeHtml(claim?.reasoning)}</p>${citations.map((citation) => { const source = sourceById(citation.sourceId); return `<div class="citation"><strong>${escapeHtml(source?.title || citation.sourceId)}</strong><span>${escapeHtml(citation.locator)} · ${escapeHtml(source?.sourceClass)} / ${escapeHtml(source?.informationClass)} / ${escapeHtml(source?.evidenceType)}</span><q>${escapeHtml(citation.excerpt)}</q></div>`; }).join('')}</details><div class="review-actions" role="group" aria-label="Review decision"><button type="button" data-decision="accepted">Accept candidate</button><button type="button" data-decision="rejected">Reject</button><button type="button" data-decision="deferred">Defer</button></div>${local ? `<p class="local-decision">Local decision recorded ${escapeHtml(new Date(local.decidedAt).toLocaleString())}; canonical sample data is unchanged.</p>` : ''}</article>`;
+        }).join('')}</div></section>
+        <aside class="review-side"><section class="panel"><p class="eyebrow">Proof gaps</p><h3>What still needs evidence</h3><div class="gap-list">${gaps.map(({ claim, gap }) => `<article><span class="badge warn">${escapeHtml(gap.level)}</span><strong>${escapeHtml(claim.label)}</strong><p>${escapeHtml(gap.message)}</p></article>`).join('')}</div></section><section class="panel"><p class="eyebrow">Negative searches</p><h3>Absence is part of the record</h3>${(tree.negativeSearches || []).map((item) => `<article class="negative-search"><strong>${escapeHtml(item.query)}</strong><p>${escapeHtml(item.result)}. ${escapeHtml(item.implication)}</p><span>${escapeHtml(item.source)} · ${escapeHtml(item.coverage)} · ${escapeHtml(item.searchedAt)}</span></article>`).join('')}</section></aside>
+      </div>
+    </section>`;
+    app.querySelectorAll('[data-review-id] [data-decision]').forEach((button) => button.addEventListener('click', () => {
+      saveReviewDecision(button.closest('[data-review-id]').dataset.reviewId, button.dataset.decision);
+      renderReview();
+    }));
   }
   function renderSources() {
     app.innerHTML = `<section class="panel"><p class="eyebrow">Source packs</p><h2>Find the records that strengthen the tree</h2><p class="lede">A source pack describes which country-specific records can prove names, dates, places, relationships, residences, migrations, and confidence. Open-source contributors can add packs for their own countries.</p><div class="grid">${tree.sourcePacks.map((pack) => `<article class="card source-pack"><h3>${escapeHtml(pack.country)}</h3><p>${escapeHtml(pack.records.join(', '))}</p><span class="badge">${escapeHtml(pack.lane)}</span></article>`).join('')}</div><h3>Family questions</h3><ul class="question-list">${tree.questions.map((question) => `<li>${escapeHtml(question)}</li>`).join('')}</ul></section>`;
