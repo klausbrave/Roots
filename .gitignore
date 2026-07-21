@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+.local/
+research/runs/
+research/corpus/private/
+photos/private/
+dist/
+output/
+*.mp4
+*.mov
+*.webm
+
+
+.playwright-cli/

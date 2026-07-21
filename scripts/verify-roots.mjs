@@ -1,0 +1,52 @@
+import { readFile, readdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+
+const root = process.cwd();
+const required = [
+  'README.md', 'PROJECT.md', 'AGENTS.md', 'SECURITY.md', 'LICENSE', 'package.json',
+  'index.html', 'styles.css', 'app.js', 'data/sample-tree.js',
+  'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md'
+];
+const denied = ['Bravenboer', 'Leendert', 'Kales', 'R26200819', '/Users/klausbrave/dev/ancestry'];
+const errors = [];
+const checks = [];
+function pass(message) { checks.push(message); }
+function fail(message) { errors.push(message); }
+
+for (const file of required) {
+  try { await stat(path.join(root, file)); } catch { fail('Missing required file: ' + file); }
+}
+if (!errors.length) pass(required.length + ' required files exist.');
+
+let combined = '';
+for (const file of required) {
+  try { combined += '\n--- ' + file + ' ---\n' + await readFile(path.join(root, file), 'utf8'); } catch {}
+}
+for (const token of denied) if (combined.includes(token)) fail('Denied private token appears in public starter: ' + token);
+if (!denied.some((token) => combined.includes(token))) pass('No denied private-project tokens found.');
+
+const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+if (packageJson.scripts?.verify !== 'node scripts/verify-roots.mjs') fail('package.json verify script is missing.'); else pass('Verify script is wired.');
+if (packageJson.private !== true) fail('Repo package should remain private until owner flips it public.'); else pass('Package is marked private for the pre-submission phase.');
+
+const sampleText = await readFile(path.join(root, 'data/sample-tree.js'), 'utf8');
+if (!sampleText.match(/people:\s*\[/)) fail('Sample tree does not expose a people array.'); else pass('Sample tree exposes people data.');
+for (const country of ['New Zealand', 'Netherlands', 'Australia', 'United States']) {
+  if (!sampleText.includes(country)) fail('Sample source packs missing country: ' + country);
+}
+if (['New Zealand', 'Netherlands', 'Australia', 'United States'].every((country) => sampleText.includes(country))) pass('Starter source packs cover multiple countries.');
+
+const html = await readFile(path.join(root, 'index.html'), 'utf8');
+for (const label of ['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export']) {
+  if (!html.includes(label)) fail('Navigation label missing: ' + label);
+}
+if (['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export'].every((label) => html.includes(label))) pass('Primary app navigation is present.');
+
+const docs = await readdir(path.join(root, 'docs'));
+if (docs.length < 3) fail('Expected at least three docs files.'); else pass('Docs directory has starter guidance.');
+
+console.log('Roots verification ' + (errors.length ? 'FAILED' : 'PASSED'));
+for (const message of checks) console.log('  PASS ' + message);
+for (const message of errors) console.error('  FAIL ' + message);
+if (errors.length) process.exitCode = 1;
+
