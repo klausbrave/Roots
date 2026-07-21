@@ -27,6 +27,7 @@ than a literal family tree so it remains recognizable at favicon size.
 | File | Dimensions | Intended use |
 | --- | ---: | --- |
 | `myfamilytree-tree-mark.svg` | 24 x 24 viewBox | Active header and browser icon |
+| `myfamilytree-tree-apple-touch.png` | 180 x 180 | Active Apple touch icon |
 | `roots-mark.png` | 1024 x 1024 | Transparent square master |
 | `roots-lockup.png` | 655 x 320 | Transparent horizontal header lockup |
 | `favicon-32.png` | 32 x 32 | Browser favicon |
