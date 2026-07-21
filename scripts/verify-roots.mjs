@@ -7,7 +7,8 @@ const required = [
   'index.html', 'styles.css', 'app.js', 'data/sample-tree.js',
   'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md', 'docs/devpost-description.md', 'examples/sample.ged',
   'app/original-journey.js', 'app/roots-original-journey-frame.html', 'app/roots-original-journey-data.js',
-  'app/place-icons.js', 'app/vendor/world-land.js', 'app/vendor/three.min.js'
+  'app/place-icons.js', 'app/vendor/world-land.js', 'app/vendor/three.min.js',
+  'assets/brand/myfamilytree-tree-mark.svg'
 ];
 const denied = [
   'Braven' + 'boer',
@@ -70,6 +71,7 @@ for (const label of ['Start', 'Tree', 'Journey', 'Review', 'Workers', 'Sources',
 }
 if (['Start', 'Tree', 'Journey', 'Review', 'Workers', 'Sources', 'Export'].every((label) => html.includes(label))) pass('Primary app navigation is present.');
 if (!html.includes('AI-assisted family tree studio')) fail('Header should frame Roots as an AI-assisted family tree studio.'); else pass('Header frames Roots around AI-assisted family tree work.');
+if (!html.includes('assets/brand/myfamilytree-tree-mark.svg')) fail('MyFamilyTree branching-tree mark is not active in the header.'); else pass('MyFamilyTree branching-tree mark is active in the header and favicon.');
 if (!html.includes('Local-first AI-assisted genealogy starter kit')) fail('Document title should use the neutral starter-kit description.'); else pass('Document title uses neutral starter-kit description.');
 
 

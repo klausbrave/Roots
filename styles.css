@@ -1768,6 +1768,10 @@ button.secondary {
   width: 52px;
   height: 52px;
   object-fit: contain;
+  padding: 11px;
+  border: 1px solid rgba(101, 201, 189, 0.28);
+  border-radius: 13px;
+  background: rgba(101, 201, 189, 0.1);
 }
 
 .brand-copy { display: grid; gap: 1px; }

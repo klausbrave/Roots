@@ -1,6 +1,16 @@
 # Roots brand assets
 
-The Roots mark is an original **root-ring** emblem. Three lineage rings resolve
+## Active mark
+
+Roots now uses `myfamilytree-tree-mark.svg`, the same Lucide `git-fork`
+branching-tree geometry used by the original MyFamilyTree global header. It is
+the active header and browser-tab icon, preserving visual continuity between
+the private prototype and the public-safe starter.
+
+The previous generated root-ring family remains below as archived, reversible
+artwork and is no longer the active application mark.
+
+The archived Roots mark is an original **root-ring** emblem. Three lineage rings resolve
 into downward root paths around one aqua connection point; the small central
 shoot suggests growth. The shape is intentionally simpler and more geometric
 than a literal family tree so it remains recognizable at favicon size.
@@ -16,6 +26,7 @@ than a literal family tree so it remains recognizable at favicon size.
 
 | File | Dimensions | Intended use |
 | --- | ---: | --- |
+| `myfamilytree-tree-mark.svg` | 24 x 24 viewBox | Active header and browser icon |
 | `roots-mark.png` | 1024 x 1024 | Transparent square master |
 | `roots-lockup.png` | 655 x 320 | Transparent horizontal header lockup |
 | `favicon-32.png` | 32 x 32 | Browser favicon |
