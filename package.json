@@ -2,7 +2,7 @@
   "name": "roots-genealogy",
   "version": "0.1.0",
   "private": true,
-  "description": "Local-first AI-assisted genealogy starter built with Codex.",
+  "description": "Local-first AI-assisted genealogy starter kit.",
   "type": "module",
   "scripts": {
     "dev": "python3 -m http.server 8350",
@@ -11,7 +11,7 @@
   "keywords": [
     "genealogy",
     "family-tree",
-    "codex",
+    "ai",
     "gedcom",
     "local-first"
   ],

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>The Journey - Roots</title>
+<style>
+  :root {
+    --journey-shell-clearance: 0px;
+    --bg: #05070f;
+    --panel: rgba(13, 17, 30, .78);
+    --panel-solid: #0d111e;
+    --line: rgba(122, 138, 180, .18);
+    --ink: #e8ecf6;
+    --ink-soft: #8d97b4;
+    --gold: #e8c47a;
+    --gold-soft: rgba(232, 196, 122, .5);
+    --birth: #ffd98a;
+    --marriage: #ff9eb2;
+    --divorce: #c9a1ae;
+    --death: #9aa7c7;
+    --migration: #7ee0d2;
+    --inferred: #8d97b4;
+    --confirmed: #7cb08a;
+    --probable: #d4a83a;
+    --uncertain: #c47a52;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.45 var(--sans);
+  }
+  .stories-workspace,
+  .stories-stage,
+  .stories-view,
+  .journey-canvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  .stories-rail,
+  .stories-sheet-toggle {
+    display: none !important;
+  }
+  body.mft-shell-mounted { --journey-shell-clearance: var(--mft-shell-offset, 58px); }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; }
+
+  /* ---- floating person labels (HTML overlay) ---- */
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .plabel {
+    position: absolute; transform: translate(-50%, -100%);
+    font-size: 14.5px; letter-spacing: .02em; white-space: nowrap;
+    color: var(--ink); text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.8);
+    pointer-events: auto; cursor: pointer; user-select: none;
+    transition: opacity .3s;
+  }
+  .plabel .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+  .plabel.dead { color: var(--ink-soft); font-size: 12.5px; opacity: .75; }
+  .plabel.focused { font-weight: 700; font-size: 16.5px; }
+  .plabel .age { color: var(--ink-soft); font-size: 11px; margin-left: 4px; }
+  .plabel .rel {
+    display: block; font-size: 10.5px; color: var(--gold); letter-spacing: .04em;
+    margin-left: 14px; margin-top: -1px; text-shadow: 0 1px 4px rgba(0,0,0,.95);
+  }
+
+  .place-chip {
+    position: absolute; transform: translate(-50%, 0);
+    font-size: 10px; color: var(--ink-soft); letter-spacing: .12em; text-transform: uppercase;
+    text-shadow: 0 1px 4px rgba(0,0,0,.9);
+    pointer-events: none;
+  }
+
+  /* ---- header ---- */
+  #hud-top {
+    position: fixed; top: var(--journey-shell-clearance); left: 0; right: 0; z-index: 10;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 18px 22px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(5,7,15,.85), transparent);
+  }
+  #hud-top .left h1 {
+    font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: .02em;
+  }
+  #hud-top .left .sub { color: var(--ink-soft); font-size: 12px; margin-top: 2px; }
+  #hud-top .right { display: flex; gap: 8px; pointer-events: auto; }
+  .chip-btn {
+    font: inherit; font-size: 12px; cursor: pointer; text-decoration: none;
+    border: 1px solid var(--line); color: var(--ink-soft);
+    background: var(--panel); border-radius: 99px; padding: 4px 14px;
+    backdrop-filter: blur(8px);
+  }
+  .chip-btn:hover { color: var(--ink); border-color: var(--gold-soft); }
+  .chip-btn.active { color: var(--gold); border-color: var(--gold-soft); }
+  .journey-load-chip input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---- big year readout ---- */
+  #year-display {
+    position: fixed; left: 50%; top: calc(var(--journey-shell-clearance) + 54px); transform: translateX(-50%);
+    z-index: 9; text-align: center; pointer-events: none;
+  }
+  #year-display .yr {
+    font-family: var(--serif); font-size: 58px; font-weight: 600;
+    letter-spacing: .06em; line-height: 1;
+    color: var(--ink); text-shadow: 0 0 30px rgba(232,196,122,.25), 0 2px 12px rgba(0,0,0,.8);
+    font-variant-numeric: tabular-nums;
+  }
+  #year-display .season { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-soft); margin-top: 4px; }
+  #year-display .alive { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+  #year-display .alive b { color: var(--gold); font-weight: 600; }
+
+  /* ---- cinematic banner (lower third) ---- */
+  #banner {
+    position: fixed; left: 50%; bottom: 130px; transform: translateX(-50%);
+    z-index: 11; max-width: min(620px, 90vw); text-align: center;
+    pointer-events: none; opacity: 0; transition: opacity .5s, transform .5s;
+  }
+  #banner.show { opacity: 1; }
+  #banner .b-kind {
+    font-size: 10.5px; letter-spacing: .34em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 7px;
+  }
+  #banner .b-main {
+    font-family: var(--serif); font-size: 24px; line-height: 1.3;
+    text-shadow: 0 2px 16px rgba(0,0,0,.9);
+  }
+  #banner .b-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 6px; }
+
+  /* ---- place iconography (regional monoline icons) ---- */
+  .picon { display: inline-block; vertical-align: -3px; line-height: 0; }
+  .picon svg { width: 15px; height: 15px; display: inline-block; }
+  #banner .b-sub .picon { color: var(--gold); margin-right: 7px; }
+  .feed-item .fi-place .picon,
+  .feed-item .fi-text > .picon { color: var(--ink-soft); opacity: .75; margin-left: 6px; }
+  .feed-item .fi-place .picon svg,
+  .feed-item .fi-text > .picon svg { width: 13px; height: 13px; }
+  #person-card .pc-fact .picon { color: var(--ink-soft); margin-left: 5px; vertical-align: -2px; }
+  #person-card .pc-fact .picon svg { width: 12px; height: 12px; }
+
+  /* globe place badge — icon chip that fades in at event locations */
+  .place-badge {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(13, 17, 30, .82);
+    border: 1px solid var(--gold-soft);
+    box-shadow: 0 0 14px rgba(232, 196, 122, .25), 0 2px 8px rgba(0, 0, 0, .6);
+    color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; opacity: 0;
+  }
+  .place-badge svg { width: 18px; height: 18px; display: block; }
+
+  /* ---- timeline bar ---- */
+  #hud-bottom {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 12;
+    padding: 10px 20px 16px;
+    background: linear-gradient(to top, rgba(5,7,15,.92) 60%, transparent);
+  }
+  #timeline-wrap { max-width: 1100px; margin: 0 auto; }
+  #controls {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .ctl-btn {
+    font: inherit; cursor: pointer; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink); border-radius: 99px;
+    width: 42px; height: 42px; font-size: 16px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+  .ctl-btn:hover { border-color: var(--gold-soft); }
+  .ctl-btn.primary { width: 52px; height: 52px; font-size: 19px; border-color: var(--gold-soft); color: var(--gold); }
+  .speed-group { display: flex; gap: 4px; align-items: center; }
+  .speed-btn {
+    font: inherit; font-size: 11px; cursor: pointer; border: 1px solid transparent;
+    background: transparent; color: var(--ink-soft); border-radius: 6px; padding: 3px 8px;
+  }
+  .speed-btn.active { color: var(--gold); border-color: var(--line); background: var(--panel); }
+  #ctl-spacer { flex: 1; }
+  #now-label { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+  #scrubber { position: relative; height: 58px; cursor: crosshair; }
+  #scrubber canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #scrub-handle {
+    position: absolute; top: 0; bottom: 14px; width: 2px; background: var(--gold);
+    box-shadow: 0 0 8px var(--gold-soft); pointer-events: none;
+  }
+  #scrub-handle::after {
+    content: ""; position: absolute; bottom: -5px; left: -4px;
+    border: 5px solid transparent; border-bottom-color: var(--gold);
+  }
+  #scrub-tip {
+    position: absolute; bottom: 64px; transform: translateX(-50%);
+    background: var(--panel-solid); border: 1px solid var(--line); border-radius: 6px;
+    font-size: 11px; padding: 3px 8px; color: var(--ink); white-space: nowrap;
+    display: none; pointer-events: none;
+  }
+
+  /* ---- chronicle feed ---- */
+  #feed {
+    position: fixed; right: 0; top: calc(var(--journey-shell-clearance) + 76px); bottom: 150px; width: 384px; z-index: 8;
+    display: flex; flex-direction: column; padding: 0 14px 0 0;
+    transition: transform .35s;
+  }
+  #feed.hidden { transform: translateX(396px); }
+  #feed h2 {
+    font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--ink-soft); padding: 0 10px 8px; font-weight: 600;
+  }
+  #feed-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 30px;
+    mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 30px), transparent); }
+  .feed-item {
+    display: flex; gap: 10px; padding: 7px 10px; border-radius: 9px; cursor: pointer;
+    opacity: .45; transition: opacity .3s, background .2s;
+  }
+  .feed-item:hover { background: var(--panel); opacity: .9; }
+  .feed-item.past { opacity: .8; }
+  .feed-item.current {
+    opacity: 1; background: var(--panel);
+    outline: 1px solid var(--line);
+  }
+  .feed-item .fi-year {
+    font-family: var(--serif); font-size: 15px; color: var(--gold);
+    min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; padding-top: 1px;
+  }
+  .feed-item .fi-year.approx { color: var(--ink-soft); }
+  .feed-item .fi-glyph { font-size: 13.5px; padding-top: 1px; width: 18px; text-align: center; flex: none; }
+  .feed-item .fi-text { font-size: 14px; line-height: 1.45; }
+  .feed-item .fi-text b { font-weight: 600; }
+  .feed-item .fi-place { color: var(--ink-soft); font-size: 12.5px; }
+  .feed-item .fi-conf { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 5px; vertical-align: 1px; }
+
+  /* ---- cast panel (living people at current time) ---- */
+  #cast {
+    position: fixed; left: 0; top: calc(var(--journey-shell-clearance) + 76px); bottom: 150px; width: 250px; z-index: 8;
+    padding: 0 0 0 14px; display: flex; flex-direction: column;
+    transition: transform .35s;
+  }
+  #cast.hidden { transform: translateX(-260px); }
+  #cast h2 {
+    font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--ink-soft); padding: 0 10px 8px; font-weight: 600;
+  }
+  #cast-list { flex: 1; overflow-y: auto; scrollbar-width: thin; padding-bottom: 30px;
+    mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 30px), transparent); }
+  .cast-place { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); padding: 10px 10px 3px; }
+  .cast-person {
+    display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 8px;
+    cursor: pointer; font-size: 13.5px;
+  }
+  .cast-person:hover { background: var(--panel); }
+  .cast-person.focused { background: var(--panel); outline: 1px solid var(--gold-soft); }
+  .cast-person .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .cast-person .age { margin-left: auto; color: var(--ink-soft); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .cast-person.moving .age::before { content: "✈ "; font-size: 9px; }
+
+  /* ---- legend ---- */
+  #legend {
+    position: fixed; left: 16px; bottom: 150px; z-index: 8;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 14px; font-size: 11px; color: var(--ink-soft);
+    backdrop-filter: blur(8px); display: none;
+  }
+  #legend.show { display: block; }
+  #legend .lg-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  #legend .lg-swatch { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+  #legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  #legend .lg-glyph { width: 14px; text-align: center; font-size: 12px; flex: none; }
+  #legend .lg-side { color: var(--ink-soft); opacity: .75; font-size: 10px; margin-left: 5px; }
+  #legend h3 { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; margin: 6px 0 3px; color: var(--ink); font-weight: 600; }
+
+  /* ---- person focus card ---- */
+  #person-card {
+    position: fixed; left: 16px; top: calc(var(--journey-shell-clearance) + 90px); z-index: 13; width: 270px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; backdrop-filter: blur(12px); display: none;
+  }
+  #person-card.show { display: block; }
+  #person-card h3 { font-family: var(--serif); font-size: 17px; font-weight: 600; padding-right: 20px; }
+  #person-card .pc-line { font-size: 11px; color: var(--ink-soft); letter-spacing: .1em; text-transform: uppercase; margin: 2px 0 8px; }
+  #person-card .pc-fact { font-size: 12px; padding: 2px 0; color: var(--ink); }
+  #person-card .pc-fact .g { width: 16px; display: inline-block; }
+  #person-card .pc-fact .conf { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-left: 5px; vertical-align: 1px; }
+  #person-card .pc-close {
+    position: absolute; right: 10px; top: 10px; cursor: pointer; border: none;
+    background: transparent; color: var(--ink-soft); font-size: 15px;
+  }
+  #person-card .pc-open { font-size: 11.5px; color: var(--gold); text-decoration: none; display: inline-block; margin-top: 8px; }
+  #person-card .pc-open:hover { text-decoration: underline; }
+
+  /* ---- intro overlay ---- */
+  #intro {
+    position: fixed; top: var(--journey-shell-clearance); right: 0; bottom: 0; left: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(5,7,15,.5), rgba(5,7,15,.92));
+    transition: opacity .8s; text-align: center;
+  }
+  #intro.gone { opacity: 0; pointer-events: none; }
+  #intro .box { max-width: 500px; padding: 30px; }
+  #intro h1 { font-family: var(--serif); font-size: 34px; font-weight: 600; letter-spacing: .02em; }
+  #intro .sub { color: var(--ink-soft); font-size: 14px; margin: 14px 0 20px; line-height: 1.6; }
+  #intro .who {
+    margin: 0 auto 24px; max-width: 340px; text-align: left;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; backdrop-filter: blur(8px);
+  }
+  #intro .who label {
+    display: block; font-size: 10.5px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 8px; font-weight: 600;
+  }
+  #intro .who select {
+    width: 100%; font: inherit; font-size: 14.5px; color: var(--ink);
+    background: var(--panel-solid); border: 1px solid var(--line); border-radius: 9px;
+    padding: 9px 10px; cursor: pointer;
+  }
+  #intro .who .who-hint { font-size: 11.5px; color: var(--ink-soft); margin-top: 9px; line-height: 1.5; }
+  #intro button {
+    font: inherit; font-size: 14px; cursor: pointer; letter-spacing: .14em; text-transform: uppercase;
+    border: 1px solid var(--gold-soft); color: var(--gold); background: transparent;
+    border-radius: 99px; padding: 12px 34px; transition: background .2s;
+  }
+  #intro button:hover { background: rgba(232,196,122,.1); }
+  #intro .skip { display: block; margin: 14px auto 0; border: none; font-size: 11px; color: var(--ink-soft); text-transform: none; letter-spacing: .04em; }
+
+  .journey-canvas #stage,
+  .journey-canvas #labels,
+  .journey-canvas #hud-top,
+  .journey-canvas #year-display,
+  .journey-canvas #banner,
+  .journey-canvas #cast,
+  .journey-canvas #feed,
+  .journey-canvas #legend,
+  .journey-canvas #person-card,
+  .journey-canvas #hud-bottom,
+  .journey-canvas #intro { position: absolute; }
+  .journey-canvas { --journey-shell-clearance: 0px; }
+  .journey-canvas #hud-top { padding-left: 16px; }
+  .journey-context {
+    display: inline-block;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--ink-soft);
+    padding: 5px 9px;
+    font-size: 11px;
+    backdrop-filter: blur(8px);
+  }
+
+  @media (max-width: 1150px) {
+    #cast {
+      width: min(284px, calc(100vw - 32px));
+      padding: 12px 12px 12px 14px;
+      border: 1px solid var(--line);
+      border-left: 0;
+      border-radius: 0 14px 14px 0;
+      background: rgba(13, 17, 30, .86);
+      box-shadow: 18px 0 45px rgba(0, 0, 0, .28);
+      backdrop-filter: blur(12px);
+    }
+    #cast.hidden { transform: translateX(calc(-100% - 24px)); }
+  }
+  @media (max-width: 900px) {
+    #feed { display: none; }
+    #year-display .yr { font-size: 40px; }
+  }
+  @media (max-width: 560px) {
+    #hud-top {
+      padding: 12px 14px;
+      gap: 10px;
+    }
+    #hud-top .left { display: none; }
+    #hud-top .right {
+      max-width: 178px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+    .chip-btn {
+      font-size: 10.5px;
+      line-height: 1.2;
+      padding: 4px 9px;
+    }
+    #btn-cast,
+    #btn-feed { display: none; }
+    #cast { display: none; }
+    #year-display { top: calc(var(--journey-shell-clearance) + 86px); }
+    #year-display .yr { font-size: 34px; }
+    #year-display .season { font-size: 9px; letter-spacing: .18em; }
+    #banner { bottom: 122px; }
+    #banner .b-main { font-size: 18px; }
+    #intro .box {
+      max-width: 360px;
+      padding: 22px;
+    }
+    #intro h1 { font-size: 29px; }
+    #intro .sub {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    #intro button {
+      max-width: 100%;
+      padding: 11px 24px;
+      font-size: 12px;
+      letter-spacing: .1em;
+    }
+    #person-card {
+      top: auto;
+      right: 8px;
+      bottom: 116px;
+      left: 8px;
+      width: auto;
+      max-height: 45vh;
+      overflow: auto;
+      border-radius: 6px;
+    }
+    #hud-bottom { padding: 8px 10px 58px; }
+    #controls { gap: 6px; }
+    .ctl-btn { width: 36px; height: 36px; }
+    .ctl-btn.primary { width: 42px; height: 42px; }
+    .speed-group { max-width: 130px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body data-mft-section="stories" data-mft-shell-mode="immersive">
+<div class="stories-workspace" data-stories-workspace data-page="journey" data-view="journey" data-sheet-open="false" data-rail-collapsed="false">
+    <aside class="stories-rail" aria-label="Story tools">
+      <div class="stories-rail-head">
+        <div class="stories-rail-title"><strong>Stories</strong><span>Watch, explore, compose, protect</span></div>
+        <button class="stories-rail-toggle" type="button" data-stories-rail-toggle aria-label="Collapse story tools" aria-expanded="true"><i data-lucide="panel-left-close"></i></button>
+    </div>
+    <nav class="stories-nav" aria-label="Stories workspace">
+      <a href="journey.html" data-stories-nav="journey"><span class="stories-nav-icon"><i data-lucide="route"></i></span><span class="stories-nav-copy"><strong>Journey</strong><span>Place and migration</span></span></a>
+      <a href="replay.html" data-stories-nav="replay"><span class="stories-nav-icon"><i data-lucide="play"></i></span><span class="stories-nav-copy"><strong>Research Replay</strong><span>Evidence process</span></span></a>
+      <a href="replay.html#studio" data-stories-nav="studio"><span class="stories-nav-icon"><i data-lucide="clapperboard"></i></span><span class="stories-nav-copy"><strong>Story Studio</strong><span>Local draft</span></span></a>
+      <a href="replay.html#protect" data-stories-nav="protect"><span class="stories-nav-icon"><i data-lucide="shield-check"></i></span><span class="stories-nav-copy"><strong>Protect</strong><span>Audience preflight</span></span></a>
+    </nav>
+    <div class="stories-rail-status">
+      <div class="stories-state-line"><span class="stories-state-dot"></span><span>Private family data</span></div>
+      <div>Journey is unavailable outside Private audience mode.</div>
+    </div>
+  </aside>
+  <div class="stories-stage">
+    <section class="stories-view journey-canvas" data-stories-view="journey" aria-label="Family Journey atlas">
+<div id="stage"></div>
+<div id="labels"></div>
+
+<div id="hud-top">
+  <div class="left">
+    <span class="journey-context">Family Journey · GEDCOM replay</span>
+  </div>
+  <div class="right">
+    <label class="chip-btn journey-load-chip">Load GEDCOM<input id="roots-gedcom-input" type="file" accept=".ged,.gedcom,text/plain"></label>
+    <button class="chip-btn" id="roots-sample" type="button">Sample</button>
+    <button class="chip-btn" id="btn-viewer" title="Change who the story is told to — relationships adapt to this person"></button>
+    <button class="chip-btn" id="btn-cast">Cast</button>
+    <button class="chip-btn" id="btn-feed">Chronicle</button>
+    <button class="chip-btn" id="btn-legend">Legend</button>
+    <button class="chip-btn active" id="btn-follow" title="Camera flies to each event during playback">Cinematic camera</button>
+  </div>
+</div>
+
+<div id="year-display">
+  <div class="yr" id="yr">1814</div>
+  <div class="season" id="season"></div>
+  <div class="alive" id="alive-count"></div>
+</div>
+
+<div id="banner">
+  <div class="b-kind" id="banner-kind"></div>
+  <div class="b-main" id="banner-main"></div>
+  <div class="b-sub" id="banner-sub"></div>
+</div>
+
+<div id="cast" class="hidden">
+  <h2>Living · <span id="cast-year"></span></h2>
+  <div id="cast-list"></div>
+</div>
+
+<div id="feed">
+  <h2>Chronicle</h2>
+  <div id="feed-list"></div>
+</div>
+
+<div id="legend">
+  <h3>Events</h3>
+  <div class="lg-row"><span class="lg-glyph" style="color:var(--birth)">✦</span> Birth — golden bloom &amp; rising sparks</div>
+  <div class="lg-row"><span class="lg-glyph" style="color:var(--marriage)">❦</span> Marriage — rings interlock, thread joins</div>
+  <div class="lg-row"><span class="lg-glyph" style="color:var(--death)">✝</span> Death — ring contracts, embers settle</div>
+  <div class="lg-row"><span class="lg-glyph" style="color:var(--migration)">➤</span> Migration — comet trail, arrival ripple</div>
+  <div class="lg-row"><span class="lg-glyph" style="color:var(--divorce)">⧉</span> Divorce — ring splits, thread severs</div>
+  <div class="lg-row"><span class="lg-swatch" style="background:repeating-linear-gradient(90deg,var(--inferred) 0 3px,transparent 3px 6px)"></span> Route unknown — faint double pulse</div>
+  <h3>Confidence</h3>
+  <div class="lg-row"><span class="lg-dot" style="background:var(--confirmed)"></span> Confirmed</div>
+  <div class="lg-row"><span class="lg-dot" style="background:var(--probable)"></span> Probable</div>
+  <div class="lg-row"><span class="lg-dot" style="background:var(--uncertain)"></span> Uncertain</div>
+  <h3>Family lines</h3>
+  <div id="legend-lines"></div>
+</div>
+
+<div id="person-card">
+  <button class="pc-close" id="pc-close">✕</button>
+  <h3 id="pc-name"></h3>
+  <div class="pc-line" id="pc-line"></div>
+  <div id="pc-facts"></div>
+  <a class="pc-open" id="pc-open" href="#">Open in family tree →</a>
+</div>
+
+<div id="hud-bottom">
+  <div id="timeline-wrap">
+    <div id="controls">
+      <button class="ctl-btn" id="btn-restart" title="Restart from the beginning">⏮</button>
+      <button class="ctl-btn primary" id="btn-play" title="Play / pause">▶</button>
+      <button class="ctl-btn" id="btn-next" title="Jump to next event">⏭</button>
+      <div class="speed-group" id="speeds" title="Playback speed (also - / + keys). Slower speeds hold each event on screen longer.">
+        <button class="speed-btn" data-speed="0.25">¼×</button>
+        <button class="speed-btn" data-speed="0.5">½×</button>
+        <button class="speed-btn active" data-speed="1">1×</button>
+        <button class="speed-btn" data-speed="2">2×</button>
+        <button class="speed-btn" data-speed="4">4×</button>
+      </div>
+      <div id="ctl-spacer"></div>
+      <div id="now-label"></div>
+    </div>
+    <div id="scrubber">
+      <canvas id="scrub-canvas"></canvas>
+      <div id="scrub-handle"></div>
+      <div id="scrub-tip"></div>
+    </div>
+  </div>
+</div>
+
+<div id="intro">
+  <div class="box">
+    <h1>The Journey</h1>
+    <div class="sub" id="intro-sub">From the first dated event to today —
+      watch the family story unfold across the planet,
+      then scrub through time yourself.</div>
+    <div class="who">
+      <label for="viewer-select">This is the story of…</label>
+      <select id="viewer-select"></select>
+      <div class="who-hint">Every event is told relative to this person — “your grandmother”,
+        “your great-uncle”. Pick yourself, then share the link: it remembers who it’s for.</div>
+    </div>
+    <button id="intro-play">▶ &nbsp;Begin in 1814</button>
+    <button class="skip" id="intro-skip">or explore freely</button>
+  </div>
+</div>
+    </section>
+    <button class="stories-sheet-toggle" type="button" data-stories-sheet-toggle aria-label="Open story tools" aria-expanded="false"><i data-lucide="panels-top-left"></i></button>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/world-land.js"></script>
+<script src="roots-original-journey-data.js"></script>
+<script src="place-icons.js"></script>
+<script src="original-journey.js?v=roots-original-cast-toggle-1"></script>
+</body>
+</html>

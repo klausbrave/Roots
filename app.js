@@ -83,6 +83,7 @@ import * as THREE from './node_modules/three/build/three.module.js';
 
   function setView(view) {
     setDynamicCleanups();
+    document.body.classList.remove('roots-journey-active');
     navButtons.forEach((button) => button.classList.toggle('active', button.dataset.view === view));
     app.dataset.view = view;
     if (view === 'start') renderStart();
@@ -95,25 +96,46 @@ import * as THREE from './node_modules/three/build/three.module.js';
   navButtons.forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
 
   function renderStart() {
-    const prompt = 'You are helping me build my private Roots genealogy project. Read PROJECT.md and AGENTS.md first. Do not change canonical facts directly. Help me replace the sample people with my parents and grandparents, generate family interview questions, and create my first proof-gap list.';
+    const prompt = 'You are helping me build my first family tree in Roots. Read PROJECT.md and AGENTS.md first. I may be starting from scratch, or I may already have a GEDCOM file to import. Start by helping me capture what I already know: myself, parents, grandparents, names, maiden names, dates, places, residences, migrations, photos, documents, and questions for living relatives. Keep private family data local. Do not promote guesses as facts. Create a practical first-session plan: who to add first, what to ask family, what records to look for by country, what uncertainty to track, and how each step will improve the tree and later Journey visualization.';
     app.innerHTML = `
       <section class="hero">
         <div class="panel hero-copy">
-          <p class="eyebrow">Build from evidence, not guesses</p>
-          <h2>Your private family-history workspace, guided by Codex.</h2>
-          <p class="lede">Roots helps you start with family knowledge, organize source-backed research, and watch a family story unfold across time and place. The public starter uses fictional data; real family projects should stay private by default.</p>
+          <p class="eyebrow">AI-assisted genealogy</p>
+          <h2>Build your first family tree, then bring it to life.</h2>
+          <p class="lede">Roots helps you start from what you know: names, memories, places, dates, photos, and family questions. Import a GEDCOM if you already have one, or build person by person from scratch.</p>
+          <div class="hero-actions">
+            <button id="openTree" class="primary" type="button">Start family tree</button>
+            <button id="openJourney" type="button">Preview Journey</button>
+          </div>
           <div class="metrics-grid">
             <div class="stat"><strong>${tree.people.length}</strong><span>sample people</span></div>
             <div class="stat"><strong>${tree.sourcePacks.length}</strong><span>source packs</span></div>
-            <div class="stat"><strong>${tree.workers.length}</strong><span>starter workers</span></div>
+            <div class="stat"><strong>${tree.workers.length}</strong><span>research workers</span></div>
           </div>
         </div>
         <div class="panel prompt-panel">
-          <p class="eyebrow">First Codex prompt</p>
+          <p class="eyebrow">First AI prompt</p>
           <pre class="prompt" id="promptText">${escapeHtml(prompt)}</pre>
           <button id="copyPrompt" class="primary">Copy prompt</button>
         </div>
+      </section>
+      <section class="panel operating-loop">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Operating model</p>
+            <h2>Start with people, then deepen the evidence.</h2>
+            <p class="lede compact-lede">Tree editing, source packs, AI workers, interviews, GEDCOM, and Journey are parts of one workflow: build a family tree, keep uncertainty visible, verify facts with sources, and replay the story when the data is ready.</p>
+          </div>
+        </div>
+        <div class="loop-grid">
+          <article class="loop-step"><strong>1. Start or import</strong><span>Add yourself, parents, and grandparents, or import an existing GEDCOM when you have one.</span></article>
+          <article class="loop-step"><strong>2. Build the tree</strong><span>Capture names, maiden names, dates, places, relationships, residences, migrations, notes, and confidence.</span></article>
+          <article class="loop-step"><strong>3. Research and verify</strong><span>Use bounded workers to prepare family questions, source searches, certificate orders, and false-positive checks.</span></article>
+          <article class="loop-step"><strong>4. Replay and export</strong><span>Turn the verified tree into a Journey visualization and keep it portable with GEDCOM-compatible exports.</span></article>
+        </div>
       </section>`;
+    document.getElementById('openJourney').addEventListener('click', () => setView('journey'));
+    document.getElementById('openTree').addEventListener('click', () => setView('tree'));
     document.getElementById('copyPrompt').addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(document.getElementById('promptText').textContent);
@@ -145,13 +167,13 @@ import * as THREE from './node_modules/three/build/three.module.js';
 
   function renderTree() {
     app.innerHTML = `
-      <section class="tree-page">
+      <section class="tree-page tree-mode-${activeTreeMode}">
         <div class="panel tree-workspace">
           <div class="section-header">
             <div>
               <p class="eyebrow">TreeView</p>
-              <h2>Pedigree, fan, and list views</h2>
-              <p class="lede compact-lede">Use explicit genealogy fields, GEDCOM-style dates, and sortable views so a person can compare records without reading free text.</p>
+              <h2>Build and refine the family tree</h2>
+              <p class="lede compact-lede">Use pedigree, fan, and list views to work with genealogy facts as explicit GEDCOM-compatible fields: names, dates, places, relationships, residences, confidence, and proof gaps.</p>
             </div>
             <button id="profileToggle" class="ghost" type="button" aria-expanded="${profileOpen}">${profileOpen ? 'Hide profile' : 'Show profile'}</button>
           </div>
@@ -550,17 +572,17 @@ import * as THREE from './node_modules/three/build/three.module.js';
 
   const DEG = Math.PI / 180;
   const journeyColors = {
-    birth: '#79d6ff',
+    birth: '#ffd98a',
     record: '#c9d6f0',
     residence: '#ffe08a',
     census: '#d5c7ff',
-    marriage: '#ffbf78',
-    divorce: '#ff8c8c',
+    marriage: '#ff9eb2',
+    divorce: '#c9a1ae',
     migration: '#6ee7d8',
     inferred: '#8d97b4',
-    death: '#b9c1d9'
+    death: '#9aa7c7'
   };
-  const journeyGlyphs = { birth: '*', record: 'o', residence: 'H', census: 'C', marriage: '+', divorce: '/', migration: '>', inferred: '...', death: 'x' };
+  const journeyGlyphs = { birth: '✦', record: '◈', residence: '●', census: '◎', marriage: '❦', divorce: '⧉', migration: '➤', inferred: '…', death: '✝' };
   const gedcomMonthIndex = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
   const placeGazetteer = [
     ['wellington-new-zealand', 'Wellington, New Zealand', -41.2865, 174.7762, ['wellington', 'wellington new zealand']],
@@ -1113,19 +1135,19 @@ import * as THREE from './node_modules/three/build/three.module.js';
       const lats = polygon.map((point) => point[1]);
       const minLon = Math.min(...lons), maxLon = Math.max(...lons);
       const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-      const step = Math.max(1.7, Math.min(4.2, (maxLon - minLon) / 24));
+      const step = Math.max(0.9, Math.min(1.9, (maxLon - minLon) / 44));
       for (let lon = minLon; lon <= maxLon; lon += step) {
         for (let lat = minLat; lat <= maxLat; lat += step) {
-          if (pointInPolygon(lon, lat, polygon)) points.push(latLonVector(lat, lon, 1.012));
+          if (pointInPolygon(lon, lat, polygon)) points.push(latLonVector(lat, lon, 1.004));
         }
       }
       for (let i = 0; i < polygon.length; i++) {
         const a = polygon[i];
         const b = polygon[(i + 1) % polygon.length];
-        for (let t = 0; t <= 1; t += 0.045) points.push(latLonVector(a[1] + (b[1] - a[1]) * t, a[0] + (b[0] - a[0]) * t, 1.014));
+        for (let t = 0; t <= 1; t += 0.026) points.push(latLonVector(a[1] + (b[1] - a[1]) * t, a[0] + (b[0] - a[0]) * t, 1.006));
       }
     });
-    return new THREE.Points(new THREE.BufferGeometry().setFromPoints(points), new THREE.PointsMaterial({ color: 0xa8d9a4, size: 0.011, transparent: true, opacity: 0.9, depthWrite: false }));
+    return new THREE.Points(new THREE.BufferGeometry().setFromPoints(points), new THREE.PointsMaterial({ color: 0x5276bb, size: 0.0085, transparent: true, opacity: 0.92, depthWrite: false }));
   }
   function createStars() {
     const points = [];
@@ -1180,7 +1202,826 @@ import * as THREE from './node_modules/three/build/three.module.js';
     return current;
   }
 
+  function padTwo(value) {
+    return String(value).padStart(2, '0');
+  }
+  function dateForOriginalJourney(value) {
+    if (!value) return null;
+    if (typeof value === 'object') {
+      const from = dateForOriginalJourney(value.from);
+      const to = dateForOriginalJourney(value.to);
+      const original = value.original || value.label || null;
+      if (from || to) return { ...(from ? { from } : {}), ...(to ? { to } : {}), ...(original ? { original } : {}) };
+      return null;
+    }
+
+    const raw = String(value).trim();
+    const clean = raw.toUpperCase().replace(/^@#D[^@]+@\s*/, '').replace(/\s+/g, ' ');
+    const simpleDate = (part) => {
+      const text = String(part || '').trim();
+      const normalized = text.toUpperCase().replace(/^@#D[^@]+@\s*/, '').replace(/\s+/g, ' ');
+      let match = normalized.match(/^(\d{3,4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+      if (match) {
+        if (match[3]) return `${match[1]}-${padTwo(match[2])}-${padTwo(match[3])}`;
+        if (match[2]) return `${match[1]}-${padTwo(match[2])}`;
+        return match[1];
+      }
+      match = normalized.match(/^(\d{1,2})\s+([A-Z]{3})\s+(\d{3,4})$/);
+      if (match && gedcomMonthIndex[match[2]]) return `${match[3]}-${padTwo(gedcomMonthIndex[match[2]])}-${padTwo(match[1])}`;
+      match = normalized.match(/^([A-Z]{3})\s+(\d{3,4})$/);
+      if (match && gedcomMonthIndex[match[1]]) return `${match[2]}-${padTwo(gedcomMonthIndex[match[1]])}`;
+      match = normalized.match(/(\d{3,4})/);
+      return match ? match[1] : null;
+    };
+
+    let range = clean.match(/^(?:BET|BETWEEN)\s+(.+?)\s+(?:AND|TO)\s+(.+)$/) || clean.match(/^FROM\s+(.+?)\s+TO\s+(.+)$/);
+    if (range) {
+      const from = simpleDate(range[1]);
+      const to = simpleDate(range[2]);
+      if (from || to) return { ...(from ? { from } : {}), ...(to ? { to } : {}), original: raw };
+    }
+    range = clean.match(/^BEF(?:ORE)?\s+(.+)$/);
+    if (range) {
+      const to = simpleDate(range[1]);
+      if (to) return { to, original: raw };
+    }
+    range = clean.match(/^AFT(?:ER)?\s+(.+)$/);
+    if (range) {
+      const from = simpleDate(range[1]);
+      if (from) return { from, original: raw };
+    }
+    range = clean.match(/^(ABT|ABOUT|CAL|EST|CIR|CA)\s+(.+)$/);
+    if (range) {
+      const date = simpleDate(range[2]);
+      if (date) return { from: date, to: date, original: raw };
+    }
+
+    return simpleDate(clean);
+  }
+  function splitOriginalJourneyName(item) {
+    const givenParts = String(item.given || '').trim().split(/\s+/).filter(Boolean);
+    const displayParts = String(item.displayName || item.id || '').trim().split(/\s+/).filter(Boolean);
+    const first = givenParts.shift() || displayParts.shift() || item.id;
+    const middle = givenParts.length ? givenParts.join(' ') : null;
+    const last = item.surname || displayParts.join(' ') || '';
+    return { first, middle, last, maiden: item.surname || null };
+  }
+  function factForOriginalJourney(fact) {
+    if (!fact) return null;
+    const date = dateForOriginalJourney(fact.date);
+    const place = fact.place || fact.to || fact.toPlace || '';
+    const output = {
+      ...(date ? { date } : {}),
+      ...(place ? { place } : {}),
+      ...(fact.confidence ? { confidence: fact.confidence } : { confidence: 'imported' }),
+    };
+    return output.date || output.place ? output : null;
+  }
+  function addOriginalJourneyPlace(places, place, lat, lon) {
+    const rec = resolveJourneyPlace(place, lat, lon);
+    if (!rec) return;
+    const key = rec.key || normalizePlaceToken(rec.name);
+    const aliases = [
+      place,
+      rec.name,
+      rec.canonicalName,
+      key.replace(/-/g, ' '),
+      ...(rec.aliases || []),
+    ].filter(Boolean);
+    places[key] = {
+      name: rec.canonicalName || rec.name,
+      lat: rec.lat,
+      lon: rec.lon,
+      precision: rec.precision || 'city',
+      aliases: [...new Set(aliases)],
+    };
+  }
+  function buildOriginalJourneyData(dataset) {
+    const people = {};
+    const places = {};
+    const byId = new Map(dataset.people.map((item) => [item.id, item]));
+    const currentYear = new Date().getFullYear();
+
+    for (const rec of placeGazetteer) addOriginalJourneyPlace(places, rec.name, rec.lat, rec.lon);
+
+    function addFactPlace(fact) {
+      if (!fact) return;
+      addOriginalJourneyPlace(places, fact.place, fact.lat, fact.lon);
+      addOriginalJourneyPlace(places, fact.from || fact.fromPlace, fact.fromLat, fact.fromLon);
+      addOriginalJourneyPlace(places, fact.to || fact.toPlace, fact.toLat, fact.toLon);
+    }
+
+    for (const item of dataset.people) {
+      addFactPlace(item.birth);
+      addFactPlace(item.death);
+      (item.residences || []).forEach(addFactPlace);
+      (item.census || []).forEach(addFactPlace);
+      (item.marriages || []).forEach((marriage) => {
+        addFactPlace(marriage);
+        addFactPlace(marriage.divorce);
+      });
+      (item.migrations || []).forEach(addFactPlace);
+    }
+
+    for (const item of dataset.people) {
+      const parents = [...new Set(item.parents || [])].filter((id) => byId.has(id));
+      const father = parents.find((id) => byId.get(id)?.sex === 'M') || parents[0] || null;
+      const mother = parents.find((id) => id !== father && byId.get(id)?.sex === 'F') || parents.find((id) => id !== father) || null;
+      const marriages = (item.marriages || [])
+        .map((marriage) => {
+          const fact = factForOriginalJourney(marriage);
+          const spouse = marriage.spouse || marriage.spouseId || null;
+          if (!fact && !spouse) return null;
+          return {
+            ...(fact || {}),
+            ...(spouse ? { spouse } : {}),
+            ...(marriage.divorce ? { divorce: factForOriginalJourney(marriage.divorce) || marriage.divorce } : {}),
+          };
+        })
+        .filter(Boolean);
+      const spouseIds = [
+        ...(item.spouses || []),
+        ...marriages.map((marriage) => marriage.spouse),
+      ].filter(Boolean);
+      const birthYear = parseJourneyDate(item.birth?.date)?.year;
+      const living = !item.death && (birthYear == null || birthYear > currentYear - 110);
+      people[item.id] = {
+        id: item.id,
+        name: splitOriginalJourneyName(item),
+        sex: item.sex || '',
+        father,
+        mother,
+        spouses: [...new Set(spouseIds)],
+        birth: factForOriginalJourney(item.birth),
+        death: factForOriginalJourney(item.death),
+        residences: (item.residences || []).map(factForOriginalJourney).filter(Boolean),
+        census: (item.census || []).map(factForOriginalJourney).filter(Boolean),
+        marriages,
+        facts: (item.migrations || []).map((fact) => ({
+          type: 'immigration',
+          ...(dateForOriginalJourney(fact.date) ? { date: dateForOriginalJourney(fact.date) } : {}),
+          ...(fact.from || fact.fromPlace ? { fromPlace: fact.from || fact.fromPlace } : {}),
+          ...(fact.to || fact.toPlace || fact.place ? { toPlace: fact.to || fact.toPlace || fact.place } : {}),
+          ...(fact.vessel ? { vessel: fact.vessel } : {}),
+          confidence: fact.confidence || 'imported',
+        })),
+        living,
+        occupation: item.occupation || null,
+      };
+    }
+
+    return {
+      meta: {
+        homePerson: byId.has(dataset.homePerson) ? dataset.homePerson : dataset.people[0]?.id || '',
+        title: dataset.fileName || dataset.name || 'Roots Journey',
+        sourceName: dataset.fileName || dataset.name || 'Roots GEDCOM',
+      },
+      people,
+      places,
+    };
+  }
   function renderJourney() {
+    const dataset = importedJourneyDataset || buildJourneyDatasetFromRootsTree(tree);
+    const data = buildOriginalJourneyData(dataset);
+    const storageKey = `roots-journey-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(data));
+    } catch (error) {
+      console.warn('Unable to stage Journey data in sessionStorage.', error);
+    }
+
+    window.ROOTS_JOURNEY_IMPORT_GEDCOM = (text, fileName) => {
+      importedJourneyDataset = parseGedcom(text, fileName);
+      setDynamicCleanups();
+      renderJourney();
+    };
+    window.ROOTS_JOURNEY_RESET_SAMPLE = () => {
+      importedJourneyDataset = null;
+      setDynamicCleanups();
+      renderJourney();
+    };
+
+    app.innerHTML = `
+      <section class="journey-embed-section" aria-label="Journey player">
+        <div class="journey-embed-shell">
+          <iframe class="roots-original-journey-frame" title="Roots Journey" src="app/roots-original-journey-frame.html?key=${encodeURIComponent(storageKey)}" allow="fullscreen"></iframe>
+        </div>
+      </section>`;
+    journeyCleanup = () => {
+      try { sessionStorage.removeItem(storageKey); } catch (_) { /* ignored */ }
+      delete window.ROOTS_JOURNEY_IMPORT_GEDCOM;
+      delete window.ROOTS_JOURNEY_RESET_SAMPLE;
+    };
+  }
+
+  function renderJourneyInspired() {
+    const dataset = importedJourneyDataset || buildJourneyDatasetFromRootsTree(tree);
+    const runtime = buildJourneyRuntime(dataset);
+    const events = runtime.events;
+    const homePerson = runtime.peopleById.has(dataset.homePerson) ? dataset.homePerson : dataset.people[0]?.id;
+    let viewerId = homePerson;
+    let currentT = runtime.start;
+    let playing = false;
+    let speed = 1;
+    let follow = true;
+    let lastFeedKey = '';
+    let lastCastKey = '';
+    let started = false;
+    let activeFocusId = null;
+    const fullMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const speedSteps = [0.25, 0.5, 1, 2, 4];
+    const startYear = Math.floor(runtime.start);
+    const endYear = Math.floor(runtime.end);
+    const sourceName = dataset.fileName || dataset.name || 'Roots GEDCOM';
+    const visibleCount = [...runtime.models.values()].filter((model) => model.visible).length;
+    const migrationCount = runtime.travels.filter((travel) => !travel.inferred).length;
+
+    app.innerHTML = `
+      <section class="journey-canvas roots-journey-canvas" aria-label="Family Journey atlas">
+        <div id="stage" class="journey-stage"></div>
+        <div id="labels" class="journey-labels"></div>
+        <div id="hud-top">
+          <div class="left">
+            <span class="journey-context">Family Journey · ${escapeHtml(sourceName)} · ${events.length} events</span>
+          </div>
+          <div class="right">
+            <label class="chip-btn journey-load-chip">Load GEDCOM<input id="journeyGedcom" type="file" accept=".ged,.gedcom,text/plain"></label>
+            <button class="chip-btn" id="journeySample" type="button">Sample</button>
+            <button class="chip-btn" id="btn-viewer" type="button"></button>
+            <button class="chip-btn" id="btn-cast" type="button">Cast</button>
+            <button class="chip-btn active" id="btn-feed" type="button">Chronicle</button>
+            <button class="chip-btn" id="btn-legend" type="button">Legend</button>
+            <button class="chip-btn active" id="btn-follow" type="button">Cinematic camera</button>
+          </div>
+        </div>
+        <div id="year-display">
+          <div class="yr" id="yr">${startYear}</div>
+          <div class="season" id="season"></div>
+          <div class="alive" id="alive-count"></div>
+        </div>
+        <div id="banner">
+          <div class="b-kind" id="banner-kind"></div>
+          <div class="b-main" id="banner-main"></div>
+          <div class="b-sub" id="banner-sub"></div>
+        </div>
+        <div id="cast" class="hidden">
+          <h2>Living · <span id="cast-year"></span></h2>
+          <div id="cast-list"></div>
+        </div>
+        <div id="feed">
+          <h2>Chronicle</h2>
+          <div id="feed-list"></div>
+        </div>
+        <div id="legend">
+          <h3>Events</h3>
+          <div class="lg-row"><span class="lg-glyph" style="color:${journeyColors.birth}">✦</span> Birth — golden bloom</div>
+          <div class="lg-row"><span class="lg-glyph" style="color:${journeyColors.marriage}">❦</span> Marriage — thread joins</div>
+          <div class="lg-row"><span class="lg-glyph" style="color:${journeyColors.death}">✝</span> Death — fading memorial</div>
+          <div class="lg-row"><span class="lg-glyph" style="color:${journeyColors.migration}">➤</span> Migration — comet trail</div>
+          <div class="lg-row"><span class="lg-glyph" style="color:${journeyColors.divorce}">⧉</span> Divorce — split marker</div>
+          <div class="lg-row"><span class="lg-swatch" style="background:repeating-linear-gradient(90deg,${journeyColors.inferred} 0 3px,transparent 3px 6px)"></span> Route unknown</div>
+          <h3>Confidence</h3>
+          <div class="lg-row"><span class="lg-dot" style="background:#7cb08a"></span> Confirmed</div>
+          <div class="lg-row"><span class="lg-dot" style="background:#d4a83a"></span> Probable</div>
+          <div class="lg-row"><span class="lg-dot" style="background:#c47a52"></span> Uncertain</div>
+          <h3>Family lines</h3>
+          <div id="legend-lines">${runtime.surnames.slice(0, 18).map((line) => `<div class="lg-row"><span class="lg-dot" style="background:${line.color}"></span>${escapeHtml(line.surname)}<span class="lg-side">${line.count}</span></div>`).join('')}</div>
+          <h3>Place resolution</h3>
+          <div id="journeyUnresolved">${runtime.unresolved.length ? `${runtime.unresolved.length} unresolved places` : 'All event places resolved locally.'}</div>
+        </div>
+        <div id="person-card">
+          <button class="pc-close" id="pc-close" type="button">x</button>
+          <h3 id="pc-name"></h3>
+          <div class="pc-line" id="pc-line"></div>
+          <div id="pc-facts"></div>
+          <button class="pc-open" id="pc-open" type="button">Open in tree</button>
+        </div>
+        <div id="hud-bottom">
+          <div id="timeline-wrap">
+            <div id="controls">
+              <button class="ctl-btn" id="btn-restart" type="button" title="Restart from the beginning">⏮</button>
+              <button class="ctl-btn primary" id="btn-play" type="button" title="Play / pause">▶</button>
+              <button class="ctl-btn" id="btn-next" type="button" title="Jump to next event">⏭</button>
+              <div class="speed-group" id="speeds">
+                ${speedSteps.map((step) => `<button class="speed-btn ${step === 1 ? 'active' : ''}" data-speed="${step}" type="button">${step === 0.25 ? '¼×' : step === 0.5 ? '½×' : `${step}×`}</button>`).join('')}
+              </div>
+              <div id="ctl-spacer"></div>
+              <div id="now-label">${startYear} – ${endYear}</div>
+            </div>
+            <div id="scrubber">
+              <canvas id="scrub-canvas"></canvas>
+              <div id="scrub-handle"></div>
+              <div id="scrub-tip"></div>
+            </div>
+          </div>
+        </div>
+        <div id="intro">
+          <div class="box">
+            <h1>The Journey</h1>
+            <div class="sub" id="intro-sub">From ${startYear} to today — ${visibleCount} documented lives, ${migrationCount} recorded migrations across the planet. Press play and watch the family story unfold, or scrub through time yourself.</div>
+            <div class="who">
+              <label for="viewer-select">This is the story of...</label>
+              <select id="viewer-select">${dataset.people.slice(0, 250).map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === viewerId ? 'selected' : ''}>${escapeHtml(item.displayName)}${item.birth?.date ? ` · b. ${escapeHtml(String(item.birth.date).match(/\d{3,4}/)?.[0] || '')}` : ''}</option>`).join('')}</select>
+              <div class="who-hint">Every event is told relative to this person. Pick yourself, then replay the GEDCOM as a family journey.</div>
+            </div>
+            <button id="intro-play" type="button">▶ &nbsp;Begin in ${startYear}</button>
+            <button class="skip" id="intro-skip" type="button">or explore freely</button>
+          </div>
+        </div>
+      </section>`;
+
+    const $ = (id) => document.getElementById(id);
+    const stage = $('stage');
+    const labelsRoot = $('labels');
+    const feedEl = $('feed');
+    const feedList = $('feed-list');
+    const castEl = $('cast');
+    const castList = $('cast-list');
+    const legendEl = $('legend');
+    const playButton = $('btn-play');
+    const yrEl = $('yr');
+    const seasonEl = $('season');
+    const aliveEl = $('alive-count');
+    const bannerEl = $('banner');
+    const bannerKind = $('banner-kind');
+    const bannerMain = $('banner-main');
+    const bannerSub = $('banner-sub');
+    const scrub = $('scrubber');
+    const scrubCanvas = $('scrub-canvas');
+    const scrubHandle = $('scrub-handle');
+    const scrubTip = $('scrub-tip');
+    const viewerSelect = $('viewer-select');
+    const focusCard = $('person-card');
+
+    $('journeyGedcom').addEventListener('change', async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      importedJourneyDataset = parseGedcom(await file.text(), file.name);
+      setDynamicCleanups();
+      renderJourney();
+    });
+    $('journeySample').addEventListener('click', () => {
+      importedJourneyDataset = null;
+      setDynamicCleanups();
+      renderJourney();
+    });
+
+    function eventDateLabel(event) {
+      return `${event.approx ? '≈ ' : ''}${event.dateLabel || event.year}`;
+    }
+    function eventSubject(event) {
+      return event.personIds.map((id) => {
+        const p = runtime.peopleById.get(id);
+        const rel = relationshipLabel(runtime, viewerId, id);
+        if (!p) return 'Unknown person';
+        if (rel === 'focus person') return p.displayName;
+        return rel ? `${rel} ${p.displayName}` : p.displayName;
+      }).join(' & ');
+    }
+    function eventNarrative(event, html = false) {
+      const wrap = (text) => html ? `<b>${escapeHtml(text)}</b>` : text;
+      const subject = eventSubject(event);
+      const place = event.placeRec?.name || event.place || '';
+      const short = cityOf(place);
+      if (event.type === 'birth') return `${wrap(subject)} is born${short && short !== 'Unknown' ? ` in ${escapeHtml(short)}` : ''}`;
+      if (event.type === 'death') return `${wrap(subject)} dies${short && short !== 'Unknown' ? ` in ${escapeHtml(short)}` : ''}`;
+      if (event.type === 'marriage') return `${wrap(subject)} marry${short && short !== 'Unknown' ? ` — ${escapeHtml(short)}` : ''}`;
+      if (event.type === 'divorce') return `${wrap(subject)} divorce`;
+      if (event.type === 'migration') return `${wrap(subject)} ${escapeHtml(event.routeLabel || `migrates to ${short}`)}`;
+      if (event.type === 'inferred') return `${wrap(subject)} makes for ${escapeHtml(short)}`;
+      if (event.type === 'residence' || event.type === 'census') return `${wrap(subject)} lives in ${escapeHtml(short)}`;
+      return `${wrap(subject)} enters the record`;
+    }
+    function setPlaying(value) {
+      playing = value;
+      playButton.textContent = playing ? '❚❚' : '▶';
+    }
+    function setSpeed(value) {
+      speed = value;
+      document.querySelectorAll('.speed-btn').forEach((button) => button.classList.toggle('active', Number(button.dataset.speed) === value));
+    }
+    function nextEventAfter(time) {
+      return events.find((event) => event.t > time + 0.001) || null;
+    }
+    function jumpTo(time) {
+      currentT = Math.min(runtime.end, Math.max(runtime.start, time));
+      bannerEl.classList.add('show');
+      updateFrame(performance.now(), true);
+    }
+    function togglePanel(buttonId, panel) {
+      const button = $(buttonId);
+      button.addEventListener('click', () => {
+        const hidden = panel.classList.toggle('hidden');
+        button.classList.toggle('active', !hidden);
+        if (panel === legendEl) legendEl.classList.toggle('show', !hidden);
+      });
+    }
+    togglePanel('btn-cast', castEl);
+    togglePanel('btn-feed', feedEl);
+    $('btn-legend').addEventListener('click', () => {
+      const show = legendEl.classList.toggle('show');
+      $('btn-legend').classList.toggle('active', show);
+    });
+    $('btn-follow').addEventListener('click', () => {
+      follow = !follow;
+      $('btn-follow').classList.toggle('active', follow);
+    });
+    $('btn-viewer').addEventListener('click', () => {
+      setPlaying(false);
+      $('intro-play').innerHTML = `▶ &nbsp;Restart from ${startYear}`;
+      $('intro-skip').textContent = 'continue where you left off';
+      $('intro').classList.remove('gone');
+    });
+    viewerSelect.addEventListener('change', () => {
+      viewerId = viewerSelect.value;
+      updateViewer();
+      updatePanels(true);
+    });
+    $('intro-play').addEventListener('click', () => {
+      $('intro').classList.add('gone');
+      started = true;
+      currentT = runtime.start;
+      setPlaying(true);
+    });
+    $('intro-skip').addEventListener('click', () => {
+      $('intro').classList.add('gone');
+      if (!started) currentT = runtime.end;
+      started = true;
+      setPlaying(false);
+      updateFrame(performance.now(), true);
+    });
+    playButton.addEventListener('click', () => setPlaying(!playing));
+    $('btn-restart').addEventListener('click', () => {
+      currentT = runtime.start;
+      setPlaying(true);
+      updateFrame(performance.now(), true);
+    });
+    $('btn-next').addEventListener('click', () => {
+      const event = nextEventAfter(currentT);
+      if (event) jumpTo(event.t - 0.25);
+    });
+    document.querySelectorAll('.speed-btn').forEach((button) => button.addEventListener('click', () => setSpeed(Number(button.dataset.speed))));
+    $('pc-close').addEventListener('click', () => setFocus(null));
+    $('pc-open').addEventListener('click', () => {
+      if (activeFocusId && peopleById.has(activeFocusId)) {
+        selectedPersonId = activeFocusId;
+        setView('tree');
+      }
+    });
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x05070f);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x05070f, 1);
+    stage.appendChild(renderer.domElement);
+
+    const globeGroup = new THREE.Group();
+    scene.add(globeGroup);
+    scene.add(createStars());
+    const globeMat = new THREE.ShaderMaterial({
+      vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float fr=pow(1.0-abs(dot(vN,vV)),2.6); vec3 base=vec3(0.030,0.043,0.085); vec3 rim=vec3(0.22,0.34,0.62); gl_FragColor=vec4(base+rim*fr*0.9,1.0); }`
+    });
+    globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.996, 128, 128), globeMat));
+    globeGroup.add(createLandDots());
+    globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1.1, 96, 96), new THREE.MeshBasicMaterial({ color: 0x4b73d9, transparent: true, opacity: 0.22, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })));
+
+    const routeGroup = new THREE.Group();
+    const personGroup = new THREE.Group();
+    const effectGroup = new THREE.Group();
+    globeGroup.add(routeGroup, personGroup, effectGroup);
+    const routeLines = runtime.travels.map((travel) => {
+      const line = createTravelLine(travel);
+      routeGroup.add(line);
+      return line;
+    });
+    const textureCache = new Map();
+    function glowTexture(color) {
+      if (textureCache.has(color)) return textureCache.get(color);
+      const canvas = document.createElement('canvas');
+      canvas.width = 64; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      gradient.addColorStop(0, '#ffffff');
+      gradient.addColorStop(0.28, color);
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+      const texture = new THREE.CanvasTexture(canvas);
+      textureCache.set(color, texture);
+      return texture;
+    }
+    const personSprites = new Map();
+    runtime.models.forEach((model) => {
+      if (!model.visible) return;
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(model.color), transparent: true, depthWrite: false, opacity: 0 }));
+      sprite.scale.setScalar(0.038);
+      sprite.visible = false;
+      personSprites.set(model.id, sprite);
+      personGroup.add(sprite);
+    });
+
+    const cam = { theta: 0, phi: Math.PI / 2, dist: 3.35, tTheta: 0, tPhi: Math.PI / 2, tDist: 3.1, holdUntil: 0 };
+    function aimAtVec(vector, dist = 2.3) {
+      const normal = vector.clone().normalize();
+      const phi = Math.acos(Math.max(-1, Math.min(1, normal.y)));
+      let theta = Math.atan2(normal.z, normal.x);
+      let delta = theta - (cam.tTheta % (Math.PI * 2));
+      delta = ((delta + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      cam.tTheta += delta;
+      cam.tPhi = Math.min(Math.PI - 0.24, Math.max(0.24, phi));
+      cam.tDist = dist;
+    }
+    let dragging = false, lastX = 0, lastY = 0;
+    renderer.domElement.addEventListener('pointerdown', (event) => {
+      dragging = true; lastX = event.clientX; lastY = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+    });
+    renderer.domElement.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      lastX = event.clientX; lastY = event.clientY;
+      const k = 0.0042 * (cam.dist - 0.9);
+      cam.tTheta += dx * k;
+      cam.tPhi = Math.min(Math.PI - 0.24, Math.max(0.24, cam.tPhi - dy * k));
+      cam.holdUntil = performance.now() + 6000;
+    });
+    renderer.domElement.addEventListener('pointerup', () => { dragging = false; });
+    renderer.domElement.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      cam.tDist = Math.min(6, Math.max(1.45, cam.tDist * (1 + event.deltaY * 0.0011)));
+      cam.holdUntil = performance.now() + 6000;
+    }, { passive: false });
+
+    function resizeRenderer() {
+      const rect = stage.getBoundingClientRect();
+      const width = Math.max(1, Math.round(rect.width));
+      const height = Math.max(1, Math.round(rect.height));
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+      drawScrubber();
+    }
+    function drawScrubber() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(1, scrub.clientWidth);
+      const height = Math.max(1, scrub.clientHeight);
+      scrubCanvas.width = width * dpr;
+      scrubCanvas.height = height * dpr;
+      const ctx = scrubCanvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+      const x = (t) => ((t - runtime.start) / Math.max(1, runtime.end - runtime.start)) * width;
+      const baseY = height - 14;
+      const counts = {};
+      events.forEach((event) => { counts[Math.floor(event.t)] = (counts[Math.floor(event.t)] || 0) + 1; });
+      const maxCount = Math.max(1, ...Object.values(counts));
+      Object.entries(counts).forEach(([year, count]) => {
+        const h = 6 + (baseY - 16) * (count / maxCount) * 0.85;
+        ctx.fillStyle = 'rgba(232,196,122,.52)';
+        ctx.fillRect(x(Number(year) + 0.5) - 1.25, baseY - h, 2.5, h);
+      });
+      ctx.strokeStyle = 'rgba(122,138,180,.44)';
+      ctx.beginPath(); ctx.moveTo(0, baseY + 0.5); ctx.lineTo(width, baseY + 0.5); ctx.stroke();
+      ctx.fillStyle = 'rgba(141,151,180,.9)';
+      ctx.font = '10px Avenir Next, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      for (let year = Math.ceil(runtime.start / 10) * 10; year <= runtime.end; year += 10) {
+        const big = year % 50 === 0;
+        ctx.strokeStyle = big ? 'rgba(122,138,180,.55)' : 'rgba(122,138,180,.28)';
+        ctx.beginPath(); ctx.moveTo(x(year) + 0.5, baseY); ctx.lineTo(x(year) + 0.5, baseY + (big ? 6 : 4)); ctx.stroke();
+        if (big) ctx.fillText(String(year), x(year), baseY + 14);
+      }
+    }
+    function scrubTimeFromEvent(event) {
+      const rect = scrub.getBoundingClientRect();
+      const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      return runtime.start + fraction * (runtime.end - runtime.start);
+    }
+    let scrubbing = false;
+    scrub.addEventListener('pointerdown', (event) => {
+      scrubbing = true;
+      setPlaying(false);
+      currentT = scrubTimeFromEvent(event);
+      scrub.setPointerCapture(event.pointerId);
+      updateFrame(performance.now(), true);
+    });
+    scrub.addEventListener('pointermove', (event) => {
+      const rect = scrub.getBoundingClientRect();
+      const t = scrubTimeFromEvent(event);
+      scrubTip.style.display = 'block';
+      scrubTip.style.left = `${event.clientX - rect.left}px`;
+      scrubTip.textContent = String(Math.floor(t));
+      if (scrubbing) { currentT = t; updateFrame(performance.now(), true); }
+    });
+    scrub.addEventListener('pointerleave', () => { scrubTip.style.display = 'none'; });
+    scrub.addEventListener('pointerup', () => { scrubbing = false; });
+
+    const labelPool = new Map();
+    function labelFor(model) {
+      if (labelPool.has(model.id)) return labelPool.get(model.id);
+      const div = document.createElement('div');
+      div.className = 'plabel';
+      div.innerHTML = `<span class="dot" style="background:${model.color}"></span><span class="nm">${escapeHtml(model.person.displayName)}</span><span class="age"></span><span class="rel"></span>`;
+      const relation = relationshipLabel(runtime, viewerId, model.id);
+      div.querySelector('.rel').textContent = relation === 'focus person' ? 'this is you' : relation;
+      div.addEventListener('click', () => setFocus(model.id));
+      labelsRoot.appendChild(div);
+      labelPool.set(model.id, div);
+      return div;
+    }
+    function updateViewer() {
+      const viewer = runtime.peopleById.get(viewerId);
+      $('btn-viewer').textContent = `You: ${viewer?.given?.split(' ')[0] || viewer?.displayName?.split(' ')[0] || 'Viewer'}`;
+      labelPool.forEach((label, id) => {
+        const relation = relationshipLabel(runtime, viewerId, id);
+        label.querySelector('.rel').textContent = relation === 'focus person' ? 'this is you' : relation;
+      });
+    }
+    function setFocus(id) {
+      activeFocusId = id;
+      if (!id) { focusCard.classList.remove('show'); return; }
+      const model = runtime.models.get(id);
+      if (!model) return;
+      const p = model.person;
+      $('pc-name').textContent = p.displayName;
+      $('pc-line').textContent = [p.surname ? `${p.surname} line` : '', relationshipLabel(runtime, viewerId, id)].filter(Boolean).join(' · ');
+      const facts = [];
+      if (p.birth) facts.push(`<div class="pc-fact"><span class="g">✦</span>${escapeHtml([eventYearLabel(p.birth.date), cityOf(p.birth.place)].filter(Boolean).join(' — '))}</div>`);
+      (p.marriages || []).forEach((marriage) => facts.push(`<div class="pc-fact"><span class="g">❦</span>${escapeHtml([eventYearLabel(marriage.date), cityOf(marriage.place)].filter(Boolean).join(' — '))}</div>`));
+      model.travels.filter((travel) => !travel.inferred).forEach((travel) => facts.push(`<div class="pc-fact"><span class="g">➤</span>${escapeHtml(`${cityOf(travel.fromRec?.name)} → ${cityOf(travel.toRec?.name)}`)}</div>`));
+      if (p.death) facts.push(`<div class="pc-fact"><span class="g">✝</span>${escapeHtml([eventYearLabel(p.death.date), cityOf(p.death.place)].filter(Boolean).join(' — '))}</div>`);
+      $('pc-facts').innerHTML = facts.join('') || '<div class="pc-fact"><span class="g">◈</span>No dated facts yet</div>';
+      focusCard.classList.add('show');
+      const pos = runtime.personAt(model, currentT);
+      if (pos.vec) aimAtVec(pos.vec, 2.1);
+    }
+    function updateRoutes() {
+      routeLines.forEach((line) => {
+        const travel = line.userData.travel;
+        const active = currentT >= travel.t0 && currentT <= travel.t1;
+        const past = currentT > travel.t1;
+        line.visible = currentT >= travel.t0 - 0.2;
+        line.material.opacity = active ? 0.95 : past ? (travel.inferred ? 0.16 : 0.38) : 0;
+      });
+    }
+    function updatePeopleAndLabels() {
+      const visibleLabels = new Set();
+      const width = renderer.domElement.clientWidth || stage.clientWidth;
+      const height = renderer.domElement.clientHeight || stage.clientHeight;
+      const placed = [];
+      let aliveCount = 0;
+      runtime.models.forEach((model) => {
+        const sprite = personSprites.get(model.id);
+        if (!sprite) return;
+        const alive = currentT >= model.appearT && currentT <= model.endT;
+        const position = runtime.personAt(model, currentT);
+        if (!alive || !position.vec) {
+          sprite.visible = false;
+          const label = labelPool.get(model.id);
+          if (label) label.style.opacity = '0';
+          return;
+        }
+        aliveCount += 1;
+        sprite.visible = true;
+        sprite.position.copy(position.vec.clone().normalize().multiplyScalar(position.moving ? 1.06 : 1.018));
+        sprite.material.opacity = activeFocusId && activeFocusId !== model.id ? 0.28 : 0.95;
+        sprite.scale.setScalar(position.moving ? 0.054 : activeFocusId === model.id ? 0.058 : 0.038);
+        const projected = sprite.position.clone();
+        const facing = projected.dot(camera.position) > projected.lengthSq() * 0.82;
+        const label = labelFor(model);
+        if (!facing) { label.style.opacity = '0'; return; }
+        projected.project(camera);
+        let x = (projected.x + 1) / 2 * width;
+        let y = (1 - projected.y) / 2 * height - 14;
+        if (x < -70 || x > width + 70 || y < -30 || y > height + 30) { label.style.opacity = '0'; return; }
+        let tries = 0;
+        while (tries < 6 && placed.some((rect) => Math.abs(rect.x - x) < 120 && Math.abs(rect.y - y) < 34)) { y -= 34; tries += 1; }
+        if (tries >= 6) { label.style.opacity = '0'; return; }
+        placed.push({ x, y });
+        visibleLabels.add(model.id);
+        label.style.opacity = activeFocusId && activeFocusId !== model.id ? '0.35' : '1';
+        label.style.left = `${x}px`;
+        label.style.top = `${y}px`;
+        label.classList.toggle('focused', activeFocusId === model.id);
+        label.querySelector('.age').textContent = model.birth?.dateInfo ? Math.max(0, Math.floor(currentT - model.birth.dateInfo.t)) : '';
+      });
+      labelPool.forEach((label, id) => { if (!visibleLabels.has(id)) label.style.opacity = '0'; });
+      aliveEl.innerHTML = aliveCount ? `<b>${aliveCount}</b> in the story` : '';
+    }
+    function updateEffects(activeEvent, now) {
+      while (effectGroup.children.length) disposeObject3D(effectGroup.children.pop());
+      if (!activeEvent) return;
+      if (activeEvent.placeRec) {
+        const phase = 0.6 + 0.35 * Math.sin(now / 300);
+        effectGroup.add(createSurfaceRing(activeEvent.placeRec, activeEvent.color, activeEvent.type === 'death' ? 0.062 * phase : 0.082 * phase));
+      }
+      if (activeEvent.travelRef && currentT >= activeEvent.travelRef.t0 && currentT <= activeEvent.travelRef.t1) {
+        const progress = (currentT - activeEvent.travelRef.t0) / Math.max(0.001, activeEvent.travelRef.t1 - activeEvent.travelRef.t0);
+        const comet = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(journeyColors.migration), transparent: true, depthWrite: false, opacity: 0.95, blending: THREE.AdditiveBlending }));
+        comet.scale.setScalar(0.085);
+        comet.position.copy(arcPointFor(activeEvent.travelRef, progress, 1.04));
+        effectGroup.add(comet);
+      }
+    }
+    function updatePanels(force = false) {
+      const active = currentEventFor(runtime, currentT);
+      const key = `${Math.floor(currentT * 3)}:${active?.index}:${viewerId}`;
+      if (!force && key === lastFeedKey) return;
+      lastFeedKey = key;
+      const introOpen = !$('intro').classList.contains('gone');
+      if (active && !introOpen) {
+        bannerKind.textContent = `${eventDateLabel(active)} · ${active.type}`;
+        bannerMain.textContent = eventNarrative(active, false).replace(/<[^>]*>/g, '');
+        bannerSub.textContent = [active.placeRec?.name || active.place, active.confidence, active.approx ? 'approximate date' : ''].filter(Boolean).join(' · ');
+        bannerEl.classList.add('show');
+      } else {
+        bannerEl.classList.remove('show');
+      }
+      feedList.innerHTML = events.map((event) => `<div class="feed-item ${event.t <= currentT ? 'past' : ''} ${event.index === active?.index ? 'current' : ''}" data-event="${event.index}">
+        <div class="fi-year ${event.approx ? 'approx' : ''}">${event.approx ? '~' : ''}${event.year}</div>
+        <div class="fi-glyph" style="color:${event.color}">${escapeHtml(event.glyph)}</div>
+        <div class="fi-text">${eventNarrative(event, true)}<div class="fi-place">${escapeHtml([event.placeRec?.name || event.place, event.confidence].filter(Boolean).join(' · '))}</div></div>
+      </div>`).join('');
+      feedList.querySelectorAll('[data-event]').forEach((item) => item.addEventListener('click', () => jumpTo(events[Number(item.dataset.event)].t - 0.15)));
+      feedList.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
+
+      const castKey = `${Math.floor(currentT * 2)}:${viewerId}:${activeFocusId || ''}`;
+      if (force || castKey !== lastCastKey) {
+        lastCastKey = castKey;
+        const groups = new Map();
+        runtime.models.forEach((model) => {
+          if (!model.visible || currentT < model.appearT || currentT > model.endT) return;
+          const pos = runtime.personAt(model, currentT);
+          if (!pos.vec) return;
+          const place = pos.moving ? `En route to ${cityOf(pos.travel?.toRec?.name)}` : (pos.placeRec?.name || 'Location unknown');
+          if (!groups.has(place)) groups.set(place, []);
+          groups.get(place).push({ model, moving: pos.moving });
+        });
+        castList.innerHTML = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).map(([place, list]) => `<div class="cast-place">${escapeHtml(place)}</div>${list.map(({ model, moving }) => `<div class="cast-person ${moving ? 'moving' : ''} ${activeFocusId === model.id ? 'focused' : ''}" data-person="${escapeHtml(model.id)}"><span class="dot" style="background:${model.color}"></span>${escapeHtml(model.person.displayName)}<span class="age">${model.birth?.dateInfo ? Math.max(0, Math.floor(currentT - model.birth.dateInfo.t)) : ''}</span></div>`).join('')}`).join('');
+        castList.querySelectorAll('[data-person]').forEach((item) => item.addEventListener('click', () => setFocus(item.dataset.person)));
+      }
+    }
+    function updateFrame(now, force = false) {
+      const dt = Math.min(0.1, ((now - (updateFrame.last || now)) / 1000) || 0);
+      updateFrame.last = now;
+      if (playing && !scrubbing) {
+        currentT += dt * 2.4 * speed;
+        if (currentT > runtime.end) { currentT = runtime.end; setPlaying(false); }
+      }
+      const active = currentEventFor(runtime, currentT);
+      const introOpen = !$('intro').classList.contains('gone');
+      if (active?.placeRec && follow && now > cam.holdUntil) aimAtVec(latLonVector(active.placeRec.lat, active.placeRec.lon, 1), 2.25);
+      if (!playing && now > cam.holdUntil + 2500 && !scrubbing) cam.tTheta += dt * 0.02;
+      const ease = 1 - Math.exp(-dt * 3.2);
+      cam.theta += (cam.tTheta - cam.theta) * ease;
+      cam.phi += (cam.tPhi - cam.phi) * ease;
+      cam.dist += (cam.tDist - cam.dist) * ease;
+      camera.position.set(cam.dist * Math.sin(cam.phi) * Math.cos(cam.theta), cam.dist * Math.cos(cam.phi), cam.dist * Math.sin(cam.phi) * Math.sin(cam.theta));
+      camera.lookAt(0, 0, 0);
+      updateRoutes();
+      if (introOpen) {
+        personSprites.forEach((sprite) => { sprite.visible = false; });
+        labelPool.forEach((label) => { label.style.opacity = '0'; });
+        aliveEl.innerHTML = '';
+      } else {
+        updatePeopleAndLabels();
+      }
+      updateEffects(introOpen ? null : active, now);
+      const year = Math.floor(currentT);
+      yrEl.textContent = String(year);
+      seasonEl.textContent = fullMonths[Math.min(11, Math.max(0, Math.floor((currentT - year) * 12)))] || '';
+      const left = ((currentT - runtime.start) / Math.max(1, runtime.end - runtime.start)) * scrub.clientWidth;
+      scrubHandle.style.left = `${left}px`;
+      if (force || Math.floor(now / 260) !== updatePanels.last) {
+        updatePanels.last = Math.floor(now / 260);
+        updatePanels(force);
+      }
+      renderer.render(scene, camera);
+      journeyFrame = requestAnimationFrame(updateFrame);
+    }
+
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resizeRenderer) : null;
+    observer?.observe(stage);
+    window.addEventListener('resize', resizeRenderer);
+    updateViewer();
+    resizeRenderer();
+    if (events[0]?.placeRec) aimAtVec(latLonVector(events[0].placeRec.lat, events[0].placeRec.lon, 1), 3.1);
+    cam.theta = cam.tTheta; cam.phi = cam.tPhi; cam.dist = 3.4;
+    updateFrame(performance.now(), true);
+    journeyCleanup = () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', resizeRenderer);
+      disposeObject3D(scene);
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }
+
+  function renderJourneyLegacy() {
     const dataset = importedJourneyDataset || buildJourneyDatasetFromRootsTree(tree);
     const runtime = buildJourneyRuntime(dataset);
     const minValue = Math.floor(runtime.start * 100);
@@ -1200,7 +2041,8 @@ import * as THREE from './node_modules/three/build/three.module.js';
         <header class="journey-command panel">
           <div>
             <p class="eyebrow">Journey</p>
-            <h2>Family movement through time</h2>
+            <h2>Play an upgraded GEDCOM on the globe</h2>
+            <p class="lede compact-lede journey-command-lede">The payoff screen: dated and placed GEDCOM facts become births, marriages, residences, migrations, deaths, inferred moves, and unresolved-place prompts.</p>
           </div>
           <div class="journey-actions">
             <label class="journey-file-button">Load GEDCOM<input id="journeyGedcom" type="file" accept=".ged,.gedcom,text/plain"></label>
@@ -1502,10 +2344,10 @@ import * as THREE from './node_modules/three/build/three.module.js';
   }
 
   function renderWorkers() {
-    app.innerHTML = `<section class="panel"><p class="eyebrow">Operations</p><h2>Background Codex workers with boundaries</h2><p class="lede">Workers can plan, search, summarize, and prepare review briefs. They stop at access, payment, privacy, and proof boundaries.</p><div class="grid">${tree.workers.map((worker) => `<article class="card"><span class="worker-state ${escapeHtml(worker.state)}">${escapeHtml(worker.state)}</span><h3>${escapeHtml(worker.title)}</h3><p><strong>Claim:</strong> ${escapeHtml(worker.claim)}</p><p><strong>Stop condition:</strong> ${escapeHtml(worker.stop)}</p><p><strong>Privacy:</strong> ${escapeHtml(worker.privacy)}</p></article>`).join('')}</div></section>`;
+    app.innerHTML = `<section class="panel"><p class="eyebrow">Family research queue</p><h2>Background workers gather evidence for the tree</h2><p class="lede">Workers plan searches, summarize records, prepare review briefs, and identify which names, dates, places, relationships, residences, migrations, and sources would make the tree and Journey more complete. They stop at access, payment, privacy, and proof boundaries.</p><div class="grid">${tree.workers.map((worker) => `<article class="card"><span class="worker-state ${escapeHtml(worker.state)}">${escapeHtml(worker.state)}</span><h3>${escapeHtml(worker.title)}</h3><p><strong>Tree upgrade:</strong> ${escapeHtml(worker.claim)}</p><p><strong>Stop condition:</strong> ${escapeHtml(worker.stop)}</p><p><strong>Privacy:</strong> ${escapeHtml(worker.privacy)}</p></article>`).join('')}</div></section>`;
   }
   function renderSources() {
-    app.innerHTML = `<section class="panel"><p class="eyebrow">Source packs</p><h2>Teach Roots where to look in each country</h2><p class="lede">A source pack describes record types, access lanes, and stop rules. Open-source contributors can add packs for their own countries.</p><div class="grid">${tree.sourcePacks.map((pack) => `<article class="card source-pack"><h3>${escapeHtml(pack.country)}</h3><p>${escapeHtml(pack.records.join(', '))}</p><span class="badge">${escapeHtml(pack.lane)}</span></article>`).join('')}</div><h3>Family questions</h3><ul class="question-list">${tree.questions.map((question) => `<li>${escapeHtml(question)}</li>`).join('')}</ul></section>`;
+    app.innerHTML = `<section class="panel"><p class="eyebrow">Source packs</p><h2>Find the records that strengthen the tree</h2><p class="lede">A source pack describes which country-specific records can prove names, dates, places, relationships, residences, migrations, and confidence. Open-source contributors can add packs for their own countries.</p><div class="grid">${tree.sourcePacks.map((pack) => `<article class="card source-pack"><h3>${escapeHtml(pack.country)}</h3><p>${escapeHtml(pack.records.join(', '))}</p><span class="badge">${escapeHtml(pack.lane)}</span></article>`).join('')}</div><h3>Family questions</h3><ul class="question-list">${tree.questions.map((question) => `<li>${escapeHtml(question)}</li>`).join('')}</ul></section>`;
   }
   function gedcomDateValue(value) {
     if (!value) return '';
@@ -1579,7 +2421,7 @@ import * as THREE from './node_modules/three/build/three.module.js';
     URL.revokeObjectURL(link.href);
   }
   function renderExport() {
-    app.innerHTML = `<section class="panel"><p class="eyebrow">Export</p><h2>Stay interoperable</h2><p class="lede">Roots should help you move between local backups, Ancestry, RootsMagic, FamilySearch-style workflows, Gramps, Family Tree Maker, and other genealogy tools.</p><div class="downloads"><button id="gedcom">Download sample GEDCOM</button><button id="gedcomx">Download sample GEDCOM X-style JSON</button></div><p class="badge warn">Review living-person and private-source details before exporting a real tree.</p></section>`;
+    app.innerHTML = `<section class="panel"><p class="eyebrow">Export</p><h2>Keep the family tree portable</h2><p class="lede">Roots should help you move your tree between local backups, Ancestry, RootsMagic, FamilySearch-style workflows, Gramps, Family Tree Maker, and other genealogy tools. Journey is the signature replay; GEDCOM is the durable interchange format.</p><div class="downloads"><button id="gedcom">Download sample GEDCOM</button><button id="gedcomx">Download sample GEDCOM X-style JSON</button></div><p class="badge warn">Review living-person and private-source details before exporting or sharing a real tree.</p></section>`;
     document.getElementById('gedcom').addEventListener('click', () => download('roots-sample.ged', buildGedcom(), 'text/plain'));
     document.getElementById('gedcomx').addEventListener('click', () => download('roots-sample.gedcomx.json', JSON.stringify({ persons: tree.people, relationships: tree.relationships }, null, 2), 'application/json'));
   }

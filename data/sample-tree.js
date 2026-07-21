@@ -18,9 +18,9 @@ window.ROOTS_SAMPLE_TREE = {
     { type: "parent-child", parentId: "lena", childId: "ana", confidence: "confirmed" }
   ],
   workers: [
-    { id: "worker-family-interview", title: "Prepare first family interview", state: "review", claim: "Collect names, dates, places, migrations, occupations, and document leads from living relatives.", stop: "Do not store private answers in a public repo. Export attributed testimony only into a private project.", privacy: "private by default" },
-    { id: "worker-nz-bdm", title: "Map New Zealand civil records", state: "planned", claim: "Find which birth, death, and marriage records can confirm the sample family structure.", stop: "Payment or non-historical/living-person records require human action.", privacy: "record metadata only" },
-    { id: "worker-migration", title: "Check migration route", state: "blocked", claim: "Test whether Lena moved from Rotterdam to Auckland in 1958.", stop: "Account-gated images, archive restrictions, or unclear same-name matches stop for review.", privacy: "candidate evidence" }
+    { id: "worker-family-interview", title: "Prepare first family interview", state: "review", claim: "Fill missing names, maiden names, dates, places, residences, migrations, occupations, document leads, and family stories that would add Journey events.", stop: "Do not store private answers in a public repo. Export attributed testimony only into a private project.", privacy: "private by default" },
+    { id: "worker-nz-bdm", title: "Upgrade New Zealand vital facts", state: "planned", claim: "Find which birth, death, and marriage records can upgrade sample tree birth, death, marriage, parent, and spouse facts.", stop: "Payment or non-historical/living-person records require human action.", privacy: "record metadata only" },
+    { id: "worker-migration", title: "Resolve a Journey route", state: "blocked", claim: "Test whether Lena moved from Rotterdam to Auckland in 1958 so the Journey can show a sourced migration instead of an uncertain route.", stop: "Account-gated images, archive restrictions, or unclear same-name matches stop for review.", privacy: "candidate evidence" }
   ],
   sourcePacks: [
     { country: "New Zealand", records: ["BDM historical records", "Archives NZ", "Papers Past", "electoral rolls", "probate"], lane: "free index, paid printout, archive request" },
@@ -34,7 +34,7 @@ window.ROOTS_SAMPLE_TREE = {
     "Where did each person live, and in which years?",
     "Who has birth, marriage, death, immigration, military, school, church, or probate documents?",
     "Which stories are first-hand, and which were heard from someone else?",
-    "What family myths or contradictions should we test with records?"
+    "Which missing date, place, relationship, residence, or migration would make the Journey replay more truthful?",
+    "What family myths or contradictions should we test before they become GEDCOM facts?"
   ]
 };
-

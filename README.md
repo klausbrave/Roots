@@ -1,6 +1,6 @@
 # Roots
 
-Roots is a local-first, AI-assisted genealogy starter built with Codex. It helps you build a family tree from evidence, not guesses, while keeping private family data on your machine.
+Roots is a local-first AI-assisted genealogy starter kit. It helps you build your first family tree from what you know, import a GEDCOM if you already have one, and grow the tree from evidence rather than guesses while keeping private family data on your machine.
 
 ## Run It
 
@@ -18,17 +18,18 @@ http://127.0.0.1:8350
 
 No account, database, or cloud service is required for the starter demo.
 
-## Start With This Codex Prompt
+## Start With This AI Prompt
 
 ```text
-You are helping me build my private Roots genealogy project.
+You are helping me build my first family tree in Roots.
 
-Read PROJECT.md and AGENTS.md first. Inspect the sample tree, source packs, and worker rules. Do not change canonical facts directly. Create a short plan for my first family-tree session:
+Read PROJECT.md and AGENTS.md first. Inspect the sample tree, source packs, Journey player, and worker rules. I may be starting from scratch, or I may already have a GEDCOM file to import. Do not change canonical facts directly. Create a short plan for my first family tree session:
 
-- what family information I should enter first;
+- who I should add first, starting with myself, parents, grandparents, and known partners or children;
 - what I should ask living relatives;
 - which records are most valuable for my country;
-- what would confirm, contradict, or keep each claim uncertain;
+- what missing dates, places, relationships, residences, migrations, and sources would make the Journey richer;
+- what would confirm, contradict, or keep each family tree claim uncertain;
 - what private information must stay local.
 
 Then help me replace the sample people with my parents and grandparents.
@@ -36,20 +37,21 @@ Then help me replace the sample people with my parents and grandparents.
 
 ## What Roots Gives You
 
-- A simple local app: Start, Tree, Journey, Workers, Sources, Export.
-- Pedigree, fan, and list TreeView modes with searchable, filterable, sortable person records and profile cards.
+- A simple local app: Start, Journey, Tree, Workers, Sources, Export.
+- A family-tree-first operating loop: start from scratch or import GEDCOM, inspect, research, replay, export.
 - A feature-parity Three.js Journey player with cast, feed, legend, inferred routes, unresolved-place review, and local GEDCOM playback.
-- Background worker cards for Codex research jobs with stop conditions.
-- Source-pack templates for different countries and record types.
+- Pedigree, fan, and list TreeView modes with searchable, filterable, sortable person records and profile cards.
+- Background worker cards for AI-assisted research jobs that produce tree upgrade candidates with stop conditions.
+- Source-pack templates for different countries and record types that explain which fields and Journey gaps each source can improve.
 - Family interview prompts so relatives can supply memories and documents.
-- GEDCOM import/playback plus GEDCOM and GEDCOM X-style JSON export examples.
+- Optional GEDCOM import/playback plus GEDCOM and GEDCOM X-style JSON export examples.
 - Privacy rules that prevent AI workers from silently turning guesses into facts.
 
 ## Why It Exists
 
 Family history is usually scattered across paid services, archive catalogues, civil records, family memories, old photos, and uncertain leads. AI can help with the repetitive work: planning searches, reading source policies, preparing interview questions, organizing evidence, and explaining what to do next.
 
-Roots keeps the human in charge. A search hit is not a fact. An index is not proof. A duplicate copy is not independent evidence. Workers gather candidates and review briefs; a person decides what enters the tree.
+Roots keeps the human in charge. A search hit is not a fact. An index is not proof. A duplicate copy is not independent evidence. Workers gather candidates and review briefs; a person decides what belongs in the family tree. The reason to do that careful work is that the Journey becomes more alive when dates, places, relationships, residences, migrations, and confidence are explicit.
 
 ## Hackathon Demo
 
@@ -60,16 +62,18 @@ Suggested OpenAI Build Week category: **Apps for your life**.
 Demo story:
 
 1. Clone and run locally.
-2. Copy the first Codex prompt.
-3. Replace sample people or load `examples/sample.ged` in Journey.
-4. Compare Pedigree, Fan, and List views.
-5. Let workers create research tasks and family questions.
-6. Review proof gaps before accepting claims.
-7. Watch births, marriages, inferred moves, migrations, residences, and deaths play across the globe.
+2. Copy the first AI prompt.
+3. Add the first people in Tree, or load `examples/sample.ged` in Journey and watch the initial replay.
+4. Use Pedigree, Fan, and List views to spot weak facts.
+5. Let workers create source orders, research tasks, and family questions.
+6. Review proof gaps before accepting tree upgrades.
+7. Replay the improved births, marriages, inferred moves, migrations, residences, and deaths across the globe.
 
 ## GEDCOM Journey Player
 
 Open Journey and use **Load GEDCOM** to parse a local `.ged` file in the browser. Roots does not upload the file; it builds an in-memory timeline from `INDI` and `FAM` records, including `BIRT`, `DEAT`, `RESI`, `CENS`, `IMMI`, `EMIG`, `MARR`, `DIV`, `FAMC`, and `FAMS`. Places are resolved through a starter local gazetteer; unresolved places appear in the Journey legend so contributors can extend country packs.
+
+This is the signature replay surface. Tree views help build and refine the family tree, workers help research missing or weak facts, source packs guide country-specific acquisition, and exports keep the upgraded tree portable.
 
 Try the bundled fixture:
 
@@ -85,7 +89,7 @@ styles.css                 visual design
 app.js                     app logic and demo rendering
 data/sample-tree.js        fictional sample family and source packs
 examples/sample.ged         fictional GEDCOM fixture for Journey playback
-docs/codex-workers.md      worker rules and prompts
+docs/codex-workers.md      AI worker rules and prompts
 docs/source-packs.md       country/source-pack model
 docs/demo-video-script.md  three-minute demo script
 scripts/verify-roots.mjs   static safety and integrity checks
@@ -101,4 +105,3 @@ scripts/verify-roots.mjs   static safety and integrity checks
 ## License
 
 MIT.
-

@@ -14,6 +14,7 @@ These rules apply to Codex and any other AI worker operating in a Roots project.
 - A worker may gather candidates, write notes, create source packs, prepare prompts, and generate review briefs.
 - A worker must not silently promote a claim into the canonical tree.
 - A human review decision is required for new relationships, changed dates, changed places, and resolved conflicts.
+- Every worker should name the GEDCOM field, source gap, or Journey visualization gap its work can upgrade.
 
 ## Research Rules
 
@@ -31,5 +32,4 @@ These rules apply to Codex and any other AI worker operating in a Roots project.
 
 ## Completion Report
 
-Before handing off, report objective, files changed, sources searched, claims supported or unresolved, privacy implications, commands run, failures, and the next discriminating action.
-
+Before handing off, report objective, files changed, sources searched, claims supported or unresolved, GEDCOM/Journey upgrade enabled, privacy implications, commands run, failures, and the next discriminating action.

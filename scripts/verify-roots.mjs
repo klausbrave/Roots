@@ -5,7 +5,9 @@ const root = process.cwd();
 const required = [
   'README.md', 'PROJECT.md', 'AGENTS.md', 'SECURITY.md', 'LICENSE', 'package.json',
   'index.html', 'styles.css', 'app.js', 'data/sample-tree.js',
-  'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md', 'examples/sample.ged'
+  'docs/codex-workers.md', 'docs/source-packs.md', 'docs/demo-video-script.md', 'examples/sample.ged',
+  'app/original-journey.js', 'app/roots-original-journey-frame.html', 'app/roots-original-journey-data.js',
+  'app/place-icons.js', 'app/vendor/world-land.js', 'app/vendor/three.min.js'
 ];
 const denied = ['Bravenboer', 'Leendert', 'Kales', 'R26200819', '/Users/klausbrave/dev/ancestry'];
 const errors = [];
@@ -41,13 +43,38 @@ for (const label of ['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export']
   if (!html.includes(label)) fail('Navigation label missing: ' + label);
 }
 if (['Start', 'Tree', 'Journey', 'Workers', 'Sources', 'Export'].every((label) => html.includes(label))) pass('Primary app navigation is present.');
+if (!html.includes('AI-assisted family tree studio')) fail('Header should frame Roots as an AI-assisted family tree studio.'); else pass('Header frames Roots around AI-assisted family tree work.');
+if (!html.includes('Local-first AI-assisted genealogy starter kit')) fail('Document title should use the neutral starter-kit description.'); else pass('Document title uses neutral starter-kit description.');
 
 
 const appJs = await readFile(path.join(root, 'app.js'), 'utf8');
-for (const token of ['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer', 'parseGedcom', 'journeyGedcom', 'journey-cast-panel', 'inferred']) {
+for (const token of ['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer', 'parseGedcom', 'journeyGedcom', 'journey-cast-panel', 'inferred', 'buildOriginalJourneyData', 'ROOTS_JOURNEY_IMPORT_GEDCOM', 'roots-original-journey-frame']) {
   if (!appJs.includes(token)) fail('App implementation missing expected UI feature token: ' + token);
 }
-if (['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer', 'parseGedcom', 'journeyGedcom', 'journey-cast-panel', 'inferred'].every((token) => appJs.includes(token))) pass('TreeView modes and journey rendering hooks are present.');
+if (['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer', 'parseGedcom', 'journeyGedcom', 'journey-cast-panel', 'inferred', 'buildOriginalJourneyData', 'ROOTS_JOURNEY_IMPORT_GEDCOM', 'roots-original-journey-frame'].every((token) => appJs.includes(token))) pass('TreeView modes and original Journey rendering hooks are present.');
+const originalJourney = await readFile(path.join(root, 'app/original-journey.js'), 'utf8');
+const journeyFrame = await readFile(path.join(root, 'app/roots-original-journey-frame.html'), 'utf8');
+const worldLand = await readFile(path.join(root, 'app/vendor/world-land.js'), 'utf8');
+for (const token of ['THE JOURNEY', 'window.ANC.requireData', 'new THREE.WebGLRenderer', 'window.__J']) {
+  if (!originalJourney.includes(token)) fail('Original Journey renderer missing expected token: ' + token);
+}
+for (const token of ['roots-original-journey-data.js', 'original-journey.js', 'roots-gedcom-input']) {
+  if (!journeyFrame.includes(token)) fail('Original Journey frame missing expected token: ' + token);
+}
+if (!worldLand.includes('window.WORLD_LAND')) fail('World land geometry payload is missing.'); else pass('World land geometry payload is vendored.');
+if (['THE JOURNEY', 'window.ANC.requireData', 'new THREE.WebGLRenderer', 'window.__J'].every((token) => originalJourney.includes(token)) && ['roots-original-journey-data.js', 'original-journey.js', 'roots-gedcom-input'].every((token) => journeyFrame.includes(token))) pass('Original Journey renderer and frame are vendored.');
+const productText = [
+  html,
+  appJs,
+  await readFile(path.join(root, 'README.md'), 'utf8'),
+  await readFile(path.join(root, 'PROJECT.md'), 'utf8'),
+  await readFile(path.join(root, 'package.json'), 'utf8')
+].join('\n');
+for (const token of ['Local-first AI-assisted genealogy starter kit', 'Build your first family tree', 'start from scratch or import GEDCOM', 'Family research queue', 'GEDCOM remains the durable interchange format']) {
+  if (!productText.includes(token)) fail('Product framing token missing: ' + token);
+}
+if (['Local-first AI-assisted genealogy starter kit', 'Build your first family tree', 'start from scratch or import GEDCOM', 'Family research queue', 'GEDCOM remains the durable interchange format'].every((token) => productText.includes(token))) pass('Tool-neutral family-tree-first product framing is present.');
+if (/built with Codex|First Codex prompt|Codex research jobs/.test(productText)) fail('Product copy still contains Codex-specific public positioning.'); else pass('Product copy is tool-neutral.');
 
 const sampleGedcom = await readFile(path.join(root, 'examples/sample.ged'), 'utf8');
 for (const token of ['0 HEAD', '0 @I1@ INDI', '1 FAM', '1 MARR', '2 PLAC Wellington, New Zealand']) {
@@ -62,4 +89,3 @@ console.log('Roots verification ' + (errors.length ? 'FAILED' : 'PASSED'));
 for (const message of checks) console.log('  PASS ' + message);
 for (const message of errors) console.error('  FAIL ' + message);
 if (errors.length) process.exitCode = 1;
-

@@ -1,10 +1,10 @@
 # Roots Project Map
 
-Roots is a public-safe starter for private genealogy projects. It is designed for people who are technical enough to clone a repo and use Codex, but not interested in becoming genealogy software engineers.
+Roots is a public-safe, local-first AI-assisted genealogy starter kit for private family tree projects. It is designed for people who are technical enough to clone a repo and work with an AI assistant, but not interested in becoming genealogy software engineers.
 
 ## Goal
 
-Help a user build a family tree from evidence while preserving privacy, uncertainty, sources, and human review.
+Help a user build their first family tree from what they know, or continue from an imported GEDCOM, while preserving privacy, uncertainty, sources, and human review. Tree views, workers, source packs, GEDCOM, and exports all serve the same outcome: a richer, more truthful Journey visualization that can be replayed and shared.
 
 ## Sources Of Truth
 
@@ -25,18 +25,18 @@ npm run dev
 
 ## Product Surfaces
 
-- Start: setup prompt and first-session guidance.
-- Tree: compact pedigree, fan chart, list, and profile card.
+- Start: the first-family-tree workflow and first-session prompt.
 - Journey: feature-parity Three.js globe, cast/feed/legend, inferred routes, unresolved-place review, and local GEDCOM playback.
-- Workers: background research job cards.
-- Sources: country/source-pack guidance.
-- Export: GEDCOM and GEDCOM X-style sample export.
+- Tree: compact pedigree, fan chart, list, and profile card for building and refining genealogy people and facts.
+- Workers: bounded research job cards that produce reviewed tree upgrade candidates.
+- Sources: country/source-pack guidance for records that improve dates, places, names, relationships, residences, migrations, and confidence.
+- Export: GEDCOM and GEDCOM X-style sample export for keeping the repaired artifact portable.
 
 ## Non-Negotiables
 
 - Local-first by default.
 - Fictional sample data in the public starter.
 - Real family projects should usually be private repos.
+- A user can start from scratch or import GEDCOM; GEDCOM remains the durable interchange format, and Journey is the primary payoff screen.
 - Workers do not directly mutate canonical facts.
 - Preserve uncertainty, contradictions, rejected candidates, and negative searches.
-
