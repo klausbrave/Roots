@@ -141,6 +141,20 @@ main { width: min(100%, 1440px); margin: 0 auto; padding: clamp(16px, 3vw, 28px)
 }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .mode-tabs button { min-width: 92px; }
+.save-state {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 760;
+}
+.tree-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: min(100%, 360px);
+}
+.tree-header-actions button { min-width: 0; }
 .tree-workspace { min-width: 0; }
 .tree-mode-list {
   grid-template-columns: minmax(0, 1fr);
@@ -170,6 +184,80 @@ main { width: min(100%, 1440px); margin: 0 auto; padding: clamp(16px, 3vw, 28px)
 }
 .profile dt { color: var(--muted); font-weight: 760; }
 .profile dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 16px;
+}
+.profile-actions button { flex: 1 1 92px; }
+.profile-form {
+  display: grid;
+  gap: 16px;
+}
+.profile-form h4 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.form-context {
+  margin: -4px 0 0;
+  border: 1px solid rgba(47, 111, 78, 0.24);
+  border-radius: 8px;
+  background: #eff6f1;
+  color: var(--accent);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 760;
+}
+.form-section {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.profile-form label,
+.notes-field {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 760;
+}
+.profile-form input,
+.profile-form select,
+.profile-form textarea {
+  width: 100%;
+  min-height: 39px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  padding: 8px 10px;
+}
+.profile-form textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.form-actions button { flex: 1 1 150px; }
+button.danger {
+  border-color: rgba(157,75,54,0.38);
+  background: #fff6f2;
+  color: var(--warn);
+}
+button.danger:hover {
+  border-color: var(--warn);
+  background: var(--warn);
+  color: white;
+}
 .pedigree-scroll, .fan-scroll, .table-scroll { width: 100%; overflow: auto; }
 .pedigree-scroll { min-height: 470px; }
 .pedigree-chart { position: relative; min-width: 100%; }
@@ -1200,10 +1288,13 @@ td span { display: block; color: var(--muted); font-size: 12px; }
   .loop-grid { grid-template-columns: 1fr; }
   .section-header { flex-direction: column; align-items: stretch; }
   .section-header > button { width: 100%; }
+  .tree-header-actions { justify-content: stretch; min-width: 0; }
+  .tree-header-actions button { flex: 1 1 140px; }
   .tree-stage { min-height: 430px; }
   .pedigree-scroll { min-height: 390px; }
   .profile dl { grid-template-columns: 1fr; }
   .profile dt { margin-top: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .form-grid { grid-template-columns: 1fr; }
   .fan-controls { width: 100%; gap: 6px; }
   .fan-settings { flex: 0 0 auto; padding: 8px 10px; }
   .fan-generation-control { min-width: 0; padding-left: 8px; gap: 4px; }

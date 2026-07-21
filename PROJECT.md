@@ -12,6 +12,7 @@ Help a user build their first family tree from what they know, or continue from 
 | --- | --- |
 | Sample people and relationships | `data/sample-tree.js` |
 | Fictional claims, sources, citations, proof gaps, and review queue | `data/sample-tree.js` |
+| Browser-local working tree | `localStorage` key `roots.localTree.v1` |
 | App UI | `index.html`, `styles.css`, `app.js` |
 | Worker operating rules | `AGENTS.md`, `docs/codex-workers.md` |
 | Source-pack model | `docs/source-packs.md` |
@@ -28,11 +29,11 @@ npm run dev
 
 - Start: the first-family-tree workflow and first-session prompt.
 - Journey: feature-parity Three.js globe, cast/feed/legend, inferred routes, unresolved-place review, and local GEDCOM playback.
-- Tree: compact pedigree, fan chart, list, and read-only profile card for inspecting genealogy people and facts in the current sample data.
+- Tree: compact pedigree, fan chart, list, and profile card with browser-local CRUD for people, parent-child links, marriage, residence, migration, notes, confidence, and GEDCOM-ready facts.
 - Review: fictional claims, citations, contradictions, negative searches, proof gaps, and browser-local human decisions that never silently rewrite canonical facts.
 - Workers: bounded research job cards that produce reviewed tree upgrade candidates.
 - Sources: country/source-pack guidance for records that improve dates, places, names, relationships, residences, migrations, and confidence.
-- Export: GEDCOM and GEDCOM X-style sample export for keeping the repaired artifact portable.
+- Export: GEDCOM and GEDCOM X-style export from the current edited tree for keeping the repaired artifact portable.
 
 ## Non-Negotiables
 
@@ -40,5 +41,6 @@ npm run dev
 - Fictional sample data in the public starter.
 - Real family projects should usually be private repos.
 - A user can start from scratch or import GEDCOM; GEDCOM remains the durable interchange format, and Journey is the primary payoff screen.
+- In the static starter, `localStorage` is a working copy, not archival storage; downloaded GEDCOM or JSON is the portable backup until a project adds file-backed persistence.
 - Workers do not directly mutate canonical facts.
 - Preserve uncertainty, contradictions, rejected candidates, and negative searches.

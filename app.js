@@ -1,16 +1,20 @@
 import * as THREE from './node_modules/three/build/three.module.js';
 
 (function () {
-  const tree = window.ROOTS_SAMPLE_TREE;
+  const sampleTree = window.ROOTS_SAMPLE_TREE;
+  const storageKey = 'roots.localTree.v1';
+  let tree = loadLocalTree() || normalizeTreeModel(sampleTree);
   const app = document.getElementById('app');
   const navButtons = Array.from(document.querySelectorAll('nav button'));
   const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  const peopleById = new Map(tree.people.map((item) => [item.id, item]));
-  const relationshipParents = new Map();
-  let selectedPersonId = tree.project?.homePerson || 'mara';
+  let peopleById = new Map();
+  let relationshipParents = new Map();
+  let selectedPersonId = tree.project?.homePerson || tree.people[0]?.id || '';
   let rootPersonId = selectedPersonId;
   let activeTreeMode = 'pedigree';
   let profileOpen = true;
+  let profileMode = 'view';
+  let createContext = null;
   let fanGenerations = 4;
   let listState = { query: '', filterKey: 'all', filterValue: '', sortKey: 'name', sortDir: 'asc' };
   let journeyFrame = null;
@@ -19,15 +23,113 @@ import * as THREE from './node_modules/three/build/three.module.js';
   const reviewDecisionKey = 'roots-review-decisions-v1';
   let reviewDecisions = loadReviewDecisions();
 
-  tree.relationships
-    .filter((rel) => rel.type === 'parent-child')
-    .forEach((rel) => {
-      if (!relationshipParents.has(rel.childId)) relationshipParents.set(rel.childId, []);
-      relationshipParents.get(rel.childId).push(rel.parentId);
-    });
+  rebuildIndexes();
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]));
+  }
+  function cloneData(value) {
+    return JSON.parse(JSON.stringify(value || {}));
+  }
+  function normalizeFact(fact) {
+    if (!fact || typeof fact !== 'object') return null;
+    const normalized = { ...fact };
+    for (const key of ['date', 'place', 'from', 'to', 'fromPlace', 'toPlace', 'confidence']) {
+      if (normalized[key] == null) delete normalized[key];
+      else normalized[key] = String(normalized[key]).trim();
+      if (normalized[key] === '') delete normalized[key];
+    }
+    for (const key of ['lat', 'lon', 'fromLat', 'fromLon', 'toLat', 'toLon']) {
+      if (normalized[key] === '' || normalized[key] == null) delete normalized[key];
+      else {
+        const value = Number(normalized[key]);
+        if (Number.isFinite(value)) normalized[key] = value;
+        else delete normalized[key];
+      }
+    }
+    return Object.keys(normalized).length ? normalized : null;
+  }
+  function normalizeTreeModel(source) {
+    const model = cloneData(source);
+    model.project = model.project && typeof model.project === 'object' ? model.project : {};
+    model.people = Array.isArray(model.people) ? model.people : [];
+    model.relationships = Array.isArray(model.relationships) ? model.relationships : [];
+    model.workers = Array.isArray(model.workers) ? model.workers : [];
+    model.sourcePacks = Array.isArray(model.sourcePacks) ? model.sourcePacks : [];
+    model.questions = Array.isArray(model.questions) ? model.questions : [];
+    model.people = model.people.map((item, index) => {
+      const normalized = { ...item };
+      normalized.id = String(normalized.id || `person-${index + 1}`).trim();
+      normalized.name = normalized.name && typeof normalized.name === 'object' ? normalized.name : {};
+      normalized.name.first = String(normalized.name.first || '').trim();
+      normalized.name.middle = normalized.name.middle ? String(normalized.name.middle).trim() : null;
+      normalized.name.last = String(normalized.name.last || '').trim();
+      normalized.name.maiden = normalized.name.maiden ? String(normalized.name.maiden).trim() : null;
+      normalized.name.marriedNames = Array.isArray(normalized.name.marriedNames)
+        ? normalized.name.marriedNames.map((name) => String(name).trim()).filter(Boolean)
+        : [];
+      normalized.gender = normalized.gender ? String(normalized.gender).trim() : '';
+      normalized.parents = Array.isArray(normalized.parents) ? [...new Set(normalized.parents.filter(Boolean))] : [];
+      normalized.birth = normalizeFact(normalized.birth);
+      normalized.death = normalizeFact(normalized.death);
+      normalized.marriage = normalizeFact(normalized.marriage);
+      if (normalized.marriage?.spouseId) normalized.marriage.spouseId = String(normalized.marriage.spouseId).trim();
+      normalized.migration = normalizeFact(normalized.migration);
+      normalized.residences = Array.isArray(normalized.residences) ? normalized.residences.map(normalizeFact).filter(Boolean) : [];
+      normalized.census = Array.isArray(normalized.census) ? normalized.census.map(normalizeFact).filter(Boolean) : [];
+      normalized.notes = normalized.notes ? String(normalized.notes) : '';
+      return normalized;
+    });
+    return model;
+  }
+  function loadLocalTree() {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return null;
+      const payload = JSON.parse(raw);
+      return normalizeTreeModel(payload.tree || payload);
+    } catch (error) {
+      console.warn('Unable to load Roots local tree.', error);
+      return null;
+    }
+  }
+  function saveLocalTree(reason = 'manual edit') {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ version: 1, savedAt: new Date().toISOString(), reason, tree }));
+      return true;
+    } catch (error) {
+      console.warn('Unable to save Roots local tree.', error);
+      return false;
+    }
+  }
+  function hasLocalTree() {
+    try { return Boolean(localStorage.getItem(storageKey)); } catch { return false; }
+  }
+  function resetLocalTree() {
+    try { localStorage.removeItem(storageKey); } catch {}
+    tree = normalizeTreeModel(sampleTree);
+    importedJourneyDataset = null;
+    selectedPersonId = tree.project?.homePerson || tree.people[0]?.id || '';
+    rootPersonId = selectedPersonId;
+    profileMode = 'view';
+    createContext = null;
+    rebuildIndexes();
+  }
+  function rebuildIndexes() {
+    tree = normalizeTreeModel(tree);
+    peopleById = new Map(tree.people.map((item) => [item.id, item]));
+    relationshipParents = new Map();
+    tree.relationships
+      .filter((rel) => rel.type === 'parent-child' && peopleById.has(rel.parentId) && peopleById.has(rel.childId))
+      .forEach((rel) => {
+        if (!relationshipParents.has(rel.childId)) relationshipParents.set(rel.childId, []);
+        relationshipParents.get(rel.childId).push(rel.parentId);
+      });
+    const fallbackId = tree.project?.homePerson && peopleById.has(tree.project.homePerson)
+      ? tree.project.homePerson
+      : tree.people[0]?.id || '';
+    if (!peopleById.has(selectedPersonId)) selectedPersonId = fallbackId;
+    if (!peopleById.has(rootPersonId)) rootPersonId = selectedPersonId || fallbackId;
   }
   function person(id) { return peopleById.get(id); }
   function fullName(item) {
@@ -102,6 +204,198 @@ import * as THREE from './node_modules/three/build/three.module.js';
     if (!sources.length) return { level: 'high', message: 'Confirmed claim has no citation.' };
     if (!qualifyingSource && !sufficientlyIndependent) return { level: 'high', message: `Confirmed claim rests on ${independentRoots.size} independent evidence stream(s).` };
     return null;
+  }
+  function localTreeStatus() {
+    return hasLocalTree() ? 'Local edits saved in this browser' : 'Sample tree loaded';
+  }
+  function slugId(value) {
+    const slug = String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 36);
+    return slug || 'person';
+  }
+  function uniquePersonId(seed) {
+    const base = slugId(seed);
+    let candidate = base;
+    let index = 2;
+    while (peopleById.has(candidate)) {
+      candidate = `${base}-${index}`;
+      index += 1;
+    }
+    return candidate;
+  }
+  function csvValues(value) {
+    return String(value || '').split(',').map((item) => item.trim()).filter(Boolean);
+  }
+  function formValue(form, name) {
+    return String(new FormData(form).get(name) || '').trim();
+  }
+  function numberOrBlank(value) {
+    const text = String(value || '').trim();
+    if (!text) return '';
+    const number = Number(text);
+    return Number.isFinite(number) ? number : '';
+  }
+  function factFromForm(form, prefix) {
+    const fact = normalizeFact({
+      date: formValue(form, `${prefix}Date`),
+      place: formValue(form, `${prefix}Place`),
+      lat: numberOrBlank(formValue(form, `${prefix}Lat`)),
+      lon: numberOrBlank(formValue(form, `${prefix}Lon`)),
+      confidence: formValue(form, `${prefix}Confidence`) || 'user-entered'
+    });
+    if (!fact || (!fact.date && !fact.place && fact.lat == null && fact.lon == null)) return null;
+    return fact;
+  }
+  function migrationFromForm(form) {
+    const migration = normalizeFact({
+      date: formValue(form, 'migrationDate'),
+      from: formValue(form, 'migrationFrom'),
+      fromLat: numberOrBlank(formValue(form, 'migrationFromLat')),
+      fromLon: numberOrBlank(formValue(form, 'migrationFromLon')),
+      to: formValue(form, 'migrationTo'),
+      toLat: numberOrBlank(formValue(form, 'migrationToLat')),
+      toLon: numberOrBlank(formValue(form, 'migrationToLon')),
+      confidence: formValue(form, 'migrationConfidence') || 'user-entered'
+    });
+    if (!migration || (!migration.date && !migration.from && !migration.to)) return null;
+    return migration;
+  }
+  function marriageFromForm(form, existing) {
+    const marriage = factFromForm(form, 'marriage');
+    const spouseId = formValue(form, 'spouseId');
+    if (marriage || spouseId) {
+      const next = { ...(marriage || {}), spouseId: spouseId || undefined };
+      if (existing?.marriage?.divorce) next.divorce = existing.marriage.divorce;
+      return next;
+    }
+    return null;
+  }
+  function parentSelectOptions(selectedId, excludeId) {
+    return `<option value="">Unknown / not recorded</option>${tree.people
+      .filter((item) => item.id !== excludeId)
+      .map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === selectedId ? 'selected' : ''}>${escapeHtml(fullName(item))}</option>`)
+      .join('')}`;
+  }
+  function spouseSelectOptions(selectedId, excludeId) {
+    return `<option value="">None recorded</option>${tree.people
+      .filter((item) => item.id !== excludeId)
+      .map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === selectedId ? 'selected' : ''}>${escapeHtml(fullName(item))}</option>`)
+      .join('')}`;
+  }
+  function confidenceOptions(value) {
+    return ['confirmed', 'probable', 'uncertain', 'user-entered', 'needs-review']
+      .map((option) => `<option value="${option}" ${option === value ? 'selected' : ''}>${option}</option>`)
+      .join('');
+  }
+  function setParentsForChild(childId, parentIds) {
+    const child = person(childId);
+    if (!child) return;
+    const cleanParents = [...new Set(parentIds.filter((id) => id && id !== childId && peopleById.has(id)))].slice(0, 2);
+    child.parents = cleanParents;
+    tree.relationships = tree.relationships.filter((rel) => !(rel.type === 'parent-child' && rel.childId === childId));
+    cleanParents.forEach((parentId) => tree.relationships.push({ type: 'parent-child', parentId, childId, confidence: 'user-entered' }));
+  }
+  function addParentChild(parentId, childId) {
+    const child = person(childId);
+    if (!child || !peopleById.has(parentId) || parentId === childId) return;
+    child.parents = [...new Set([...(child.parents || []), parentId])].slice(0, 2);
+    if (!tree.relationships.some((rel) => rel.type === 'parent-child' && rel.parentId === parentId && rel.childId === childId)) {
+      tree.relationships.push({ type: 'parent-child', parentId, childId, confidence: 'user-entered' });
+    }
+  }
+  function personFromForm(form, existing = null) {
+    const first = formValue(form, 'firstName');
+    const middle = formValue(form, 'middleName');
+    const last = formValue(form, 'lastName');
+    const displaySeed = [first, middle, last].filter(Boolean).join(' ') || 'Unnamed person';
+    const item = {
+      ...(existing || {}),
+      id: existing?.id || uniquePersonId(displaySeed),
+      name: {
+        first: first || 'Unnamed',
+        middle: middle || null,
+        last: last || 'Person',
+        maiden: formValue(form, 'maidenName') || null,
+        marriedNames: csvValues(formValue(form, 'marriedNames'))
+      },
+      gender: formValue(form, 'gender'),
+      birth: factFromForm(form, 'birth'),
+      death: factFromForm(form, 'death'),
+      marriage: marriageFromForm(form, existing),
+      migration: migrationFromForm(form),
+      residences: factFromForm(form, 'residence') ? [factFromForm(form, 'residence')] : [],
+      notes: formValue(form, 'notes')
+    };
+    if (existing?.census?.length) item.census = existing.census;
+    return normalizeTreeModel({ people: [item], relationships: [] }).people[0];
+  }
+  function savePersonForm(mode) {
+    const form = document.getElementById('personForm');
+    if (!form) return;
+    const parentIds = [formValue(form, 'parentOne'), formValue(form, 'parentTwo')].filter(Boolean);
+    if (mode === 'create') {
+      const item = personFromForm(form);
+      tree.people.push(item);
+      rebuildIndexes();
+      setParentsForChild(item.id, parentIds);
+      if (createContext?.childId) addParentChild(item.id, createContext.childId);
+      if (createContext?.parentId) addParentChild(createContext.parentId, item.id);
+      selectedPersonId = item.id;
+      rootPersonId = rootPersonId || item.id;
+      if (!tree.project.homePerson) tree.project.homePerson = item.id;
+      profileMode = 'view';
+      createContext = null;
+      rebuildIndexes();
+      saveLocalTree('created person');
+      renderTree();
+      return;
+    }
+    const existing = person(selectedPersonId);
+    if (!existing) return;
+    const item = personFromForm(form, existing);
+    const index = tree.people.findIndex((candidate) => candidate.id === existing.id);
+    if (index >= 0) tree.people[index] = item;
+    rebuildIndexes();
+    setParentsForChild(item.id, parentIds);
+    profileMode = 'view';
+    createContext = null;
+    rebuildIndexes();
+    saveLocalTree('updated person');
+    renderTree();
+  }
+  function deleteSelectedPerson() {
+    const item = person(selectedPersonId);
+    if (!item) return;
+    if (!confirm(`Delete ${fullName(item)} from this local tree? This removes related parent-child and marriage links.`)) return;
+    tree.people = tree.people.filter((candidate) => candidate.id !== item.id);
+    tree.relationships = tree.relationships.filter((rel) => rel.parentId !== item.id && rel.childId !== item.id);
+    tree.people.forEach((candidate) => {
+      candidate.parents = (candidate.parents || []).filter((id) => id !== item.id);
+      if (candidate.marriage?.spouseId === item.id) candidate.marriage = null;
+    });
+    if (tree.project.homePerson === item.id) delete tree.project.homePerson;
+    profileMode = 'view';
+    createContext = null;
+    selectedPersonId = tree.people[0]?.id || '';
+    rootPersonId = selectedPersonId;
+    rebuildIndexes();
+    saveLocalTree('deleted person');
+    renderTree();
+  }
+  function startCreatePerson(context = null) {
+    profileMode = 'create';
+    createContext = context;
+    profileOpen = true;
+    renderTree();
+  }
+  function startEditPerson() {
+    profileMode = 'edit';
+    createContext = null;
+    profileOpen = true;
+    renderTree();
   }
 
   function setView(view) {
@@ -178,6 +472,8 @@ import * as THREE from './node_modules/three/build/three.module.js';
   function selectPerson(id, openProfile = true) {
     if (!person(id)) return;
     selectedPersonId = id;
+    profileMode = 'view';
+    createContext = null;
     if (openProfile) profileOpen = true;
     renderTree();
   }
@@ -198,8 +494,14 @@ import * as THREE from './node_modules/three/build/three.module.js';
               <p class="eyebrow">TreeView</p>
               <h2>Inspect and refine the family tree</h2>
               <p class="lede compact-lede">Use pedigree, fan, and list views to work with genealogy facts as explicit GEDCOM-compatible fields: names, dates, places, relationships, residences, confidence, and proof gaps.</p>
+              <p class="save-state">${escapeHtml(localTreeStatus())}</p>
             </div>
-            <button id="profileToggle" class="ghost" type="button" aria-expanded="${profileOpen}">${profileOpen ? 'Hide profile' : 'Show profile'}</button>
+            <div class="tree-header-actions">
+              <button id="addPerson" class="primary" type="button">Add person</button>
+              <button id="treeGedcom" type="button">Download GEDCOM</button>
+              <button id="resetTree" class="ghost" type="button">Reset sample</button>
+              <button id="profileToggle" class="ghost" type="button" aria-expanded="${profileOpen}">${profileOpen ? 'Hide profile' : 'Show profile'}</button>
+            </div>
           </div>
           <div class="toolbar mode-tabs" role="tablist" aria-label="Tree views">
             ${['pedigree', 'fan', 'list'].map((mode) => `<button type="button" data-mode="${mode}" class="${activeTreeMode === mode ? 'active' : ''}">${mode[0].toUpperCase() + mode.slice(1)}</button>`).join('')}
@@ -209,6 +511,13 @@ import * as THREE from './node_modules/three/build/three.module.js';
         <aside class="panel profile ${profileOpen ? '' : 'is-hidden'}" id="profile"></aside>
       </section>`;
     app.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => setTreeMode(button.dataset.mode)));
+    document.getElementById('addPerson').addEventListener('click', () => startCreatePerson());
+    document.getElementById('treeGedcom').addEventListener('click', () => download('roots-local-tree.ged', buildGedcom(), 'text/plain'));
+    document.getElementById('resetTree').addEventListener('click', () => {
+      if (!confirm('Reset the browser-local Roots tree back to the sample data?')) return;
+      resetLocalTree();
+      renderTree();
+    });
     document.getElementById('profileToggle').addEventListener('click', () => {
       profileOpen = !profileOpen;
       renderTree();
@@ -269,12 +578,16 @@ import * as THREE from './node_modules/three/build/three.module.js';
     return ['Focus', 'Parents', 'Grandparents', 'Great-grandparents', '2x great-grandparents', '3x great-grandparents', '4x great-grandparents'][index] || `${index} generations back`;
   }
   function roleLabel(role) {
-    return role === 'mother' ? 'Mother' : role === 'father' ? 'Father' : 'Ancestor';
+    if (role === 'mother') return 'Mother';
+    if (role === 'father') return 'Father';
+    if (role === 'parent') return 'Parent';
+    if (role === 'child') return 'Child';
+    return 'Ancestor';
   }
   function pedigreeCard(node) {
     if (node.type === 'gap') {
       const child = person(node.childId);
-      return `<article class="pedigree-card research-gap" data-gap="${escapeHtml(node.key)}">
+      return `<article class="pedigree-card research-gap" data-gap="${escapeHtml(node.key)}" data-gap-child="${escapeHtml(node.childId)}" data-gap-role="${escapeHtml(node.role)}">
         <div class="avatar">?</div>
         <div class="card-text"><strong>${roleLabel(node.role)} of ${escapeHtml(shortName(child))}</strong><span>research gap</span></div>
       </article>`;
@@ -320,6 +633,7 @@ import * as THREE from './node_modules/three/build/three.module.js';
     }).join('');
     stage.innerHTML = `<div class="pedigree-scroll" tabindex="0" aria-label="Pedigree chart"><div class="pedigree-chart" style="width:${width}px; height:${height}px">${labels}<svg class="pedigree-wires" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true">${wires.join('')}</svg>${cards}</div></div>`;
     bindPersonCards();
+    bindResearchGaps();
   }
 
   function polarPoint(cx, cy, radius, degrees) {
@@ -442,6 +756,7 @@ import * as THREE from './node_modules/three/build/three.module.js';
       path.setAttribute('class', `fan-sector ${fanLineClass(mid)} ${slot.node.type === 'gap' ? 'gap' : ''} ${slot.node.id === selectedPersonId ? 'selected' : ''}`);
       path.setAttribute('d', fanSectorPath(cx, cy, r0, r1, slot.startAngle, slot.endAngle));
       if (slot.node.type === 'person') path.addEventListener('click', () => selectPerson(slot.node.id));
+      if (slot.node.type === 'gap') path.addEventListener('click', () => startCreatePerson({ childId: slot.node.childId, role: slot.node.role }));
       svg.appendChild(path);
     });
     sectors.forEach((slot) => {
@@ -562,27 +877,180 @@ import * as THREE from './node_modules/three/build/three.module.js';
   function bindPersonCards() {
     app.querySelectorAll('[data-person]').forEach((node) => node.addEventListener('click', () => selectPerson(node.dataset.person)));
   }
+  function bindResearchGaps() {
+    app.querySelectorAll('[data-gap-child]').forEach((node) => node.addEventListener('click', () => {
+      startCreatePerson({ childId: node.dataset.gapChild, role: node.dataset.gapRole });
+    }));
+  }
+  function renderPersonForm(mode, item) {
+    const isCreate = mode === 'create';
+    const contextChild = createContext?.childId ? person(createContext.childId) : null;
+    const contextParent = createContext?.parentId ? person(createContext.parentId) : null;
+    const draft = item || {
+      name: { first: '', middle: null, last: '', maiden: null, marriedNames: [] },
+      gender: createContext?.role === 'father' ? 'male' : createContext?.role === 'mother' ? 'female' : '',
+      birth: null,
+      death: null,
+      marriage: null,
+      migration: null,
+      residences: [],
+      notes: ''
+    };
+    const parents = item ? parentsOf(item) : [];
+    const residence = draft.residences?.[0] || null;
+    const title = isCreate ? 'Add person' : `Edit ${fullName(item)}`;
+    const context = contextChild
+      ? `<p class="form-context">This person will be linked as ${escapeHtml(roleLabel(createContext.role || 'parent').toLowerCase())} of ${escapeHtml(fullName(contextChild))}.</p>`
+      : contextParent
+        ? `<p class="form-context">This person will be linked as a child of ${escapeHtml(fullName(contextParent))}.</p>`
+        : '';
+    return `
+      <form id="personForm" class="profile-form">
+        <div class="profile-head">
+          <p class="eyebrow">${escapeHtml(title)}</p>
+          <button class="ghost small" id="cancelPersonEdit" type="button">Cancel</button>
+        </div>
+        ${context}
+        <div class="form-section">
+          <h4>Name</h4>
+          <div class="form-grid">
+            <label><span>First name</span><input name="firstName" value="${escapeHtml(draft.name?.first || '')}" autocomplete="off" required></label>
+            <label><span>Middle names</span><input name="middleName" value="${escapeHtml(draft.name?.middle || '')}" autocomplete="off"></label>
+            <label><span>Surname at birth / current surname</span><input name="lastName" value="${escapeHtml(draft.name?.last || '')}" autocomplete="off" required></label>
+            <label><span>Maiden name</span><input name="maidenName" value="${escapeHtml(draft.name?.maiden || '')}" autocomplete="off"></label>
+            <label><span>Married names</span><input name="marriedNames" value="${escapeHtml((draft.name?.marriedNames || []).join(', '))}" placeholder="Comma separated"></label>
+            <label><span>Gender</span><select name="gender">
+              ${['', 'female', 'male', 'unknown', 'other'].map((value) => `<option value="${value}" ${draft.gender === value ? 'selected' : ''}>${value || 'Not recorded'}</option>`).join('')}
+            </select></label>
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Vital facts</h4>
+          <div class="form-grid">
+            <label><span>Birth date</span><input name="birthDate" value="${escapeHtml(draft.birth?.date || '')}" placeholder="2 MAR 1915"></label>
+            <label><span>Birth place</span><input name="birthPlace" value="${escapeHtml(draft.birth?.place || '')}" placeholder="City, Country"></label>
+            <label><span>Birth lat</span><input name="birthLat" value="${escapeHtml(draft.birth?.lat ?? '')}" inputmode="decimal"></label>
+            <label><span>Birth lon</span><input name="birthLon" value="${escapeHtml(draft.birth?.lon ?? '')}" inputmode="decimal"></label>
+            <label><span>Birth confidence</span><select name="birthConfidence">${confidenceOptions(draft.birth?.confidence || 'user-entered')}</select></label>
+            <label><span>Death date</span><input name="deathDate" value="${escapeHtml(draft.death?.date || '')}" placeholder="Unknown if living"></label>
+            <label><span>Death place</span><input name="deathPlace" value="${escapeHtml(draft.death?.place || '')}"></label>
+            <label><span>Death lat</span><input name="deathLat" value="${escapeHtml(draft.death?.lat ?? '')}" inputmode="decimal"></label>
+            <label><span>Death lon</span><input name="deathLon" value="${escapeHtml(draft.death?.lon ?? '')}" inputmode="decimal"></label>
+            <label><span>Death confidence</span><select name="deathConfidence">${confidenceOptions(draft.death?.confidence || 'user-entered')}</select></label>
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Relationships</h4>
+          <div class="form-grid">
+            <label><span>Parent 1</span><select name="parentOne">${parentSelectOptions(parents[0] || '', draft.id)}</select></label>
+            <label><span>Parent 2</span><select name="parentTwo">${parentSelectOptions(parents[1] || '', draft.id)}</select></label>
+            <label><span>Spouse / partner</span><select name="spouseId">${spouseSelectOptions(draft.marriage?.spouseId || '', draft.id)}</select></label>
+            <label><span>Marriage date</span><input name="marriageDate" value="${escapeHtml(draft.marriage?.date || '')}" placeholder="9 JAN 1988"></label>
+            <label><span>Marriage place</span><input name="marriagePlace" value="${escapeHtml(draft.marriage?.place || '')}"></label>
+            <label><span>Marriage confidence</span><select name="marriageConfidence">${confidenceOptions(draft.marriage?.confidence || 'user-entered')}</select></label>
+            <input name="marriageLat" value="${escapeHtml(draft.marriage?.lat ?? '')}" type="hidden">
+            <input name="marriageLon" value="${escapeHtml(draft.marriage?.lon ?? '')}" type="hidden">
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Residence and migration</h4>
+          <div class="form-grid">
+            <label><span>Residence date</span><input name="residenceDate" value="${escapeHtml(residence?.date || '')}"></label>
+            <label><span>Residence place</span><input name="residencePlace" value="${escapeHtml(residence?.place || '')}"></label>
+            <label><span>Residence lat</span><input name="residenceLat" value="${escapeHtml(residence?.lat ?? '')}" inputmode="decimal"></label>
+            <label><span>Residence lon</span><input name="residenceLon" value="${escapeHtml(residence?.lon ?? '')}" inputmode="decimal"></label>
+            <label><span>Residence confidence</span><select name="residenceConfidence">${confidenceOptions(residence?.confidence || 'user-entered')}</select></label>
+            <label><span>Migration date</span><input name="migrationDate" value="${escapeHtml(draft.migration?.date || '')}"></label>
+            <label><span>From place</span><input name="migrationFrom" value="${escapeHtml(draft.migration?.from || draft.migration?.fromPlace || '')}"></label>
+            <label><span>To place</span><input name="migrationTo" value="${escapeHtml(draft.migration?.to || draft.migration?.toPlace || '')}"></label>
+            <label><span>From lat</span><input name="migrationFromLat" value="${escapeHtml(draft.migration?.fromLat ?? '')}" inputmode="decimal"></label>
+            <label><span>From lon</span><input name="migrationFromLon" value="${escapeHtml(draft.migration?.fromLon ?? '')}" inputmode="decimal"></label>
+            <label><span>To lat</span><input name="migrationToLat" value="${escapeHtml(draft.migration?.toLat ?? '')}" inputmode="decimal"></label>
+            <label><span>To lon</span><input name="migrationToLon" value="${escapeHtml(draft.migration?.toLon ?? '')}" inputmode="decimal"></label>
+            <label><span>Migration confidence</span><select name="migrationConfidence">${confidenceOptions(draft.migration?.confidence || 'user-entered')}</select></label>
+          </div>
+        </div>
+        <label class="notes-field"><span>Notes</span><textarea name="notes" rows="4">${escapeHtml(draft.notes || '')}</textarea></label>
+        <div class="form-actions">
+          <button class="primary" type="submit">${isCreate ? 'Create person' : 'Save changes'}</button>
+          ${isCreate ? '' : '<button id="deletePerson" class="danger" type="button">Delete person</button>'}
+        </div>
+      </form>`;
+  }
   function renderProfile() {
     const aside = document.getElementById('profile');
     if (!aside) return;
     const item = person(selectedPersonId);
+    if (profileMode === 'create') {
+      aside.innerHTML = renderPersonForm('create', null);
+      document.getElementById('personForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        savePersonForm('create');
+      });
+      document.getElementById('cancelPersonEdit').addEventListener('click', () => {
+        profileMode = 'view';
+        createContext = null;
+        renderTree();
+      });
+      return;
+    }
+    if (!item) {
+      aside.innerHTML = `
+        <div class="profile-head">
+          <p class="eyebrow">Profile card</p>
+          <button class="ghost small" id="closeProfile" type="button">Hide</button>
+        </div>
+        <p class="lede compact-lede">No person is selected yet.</p>
+        <button id="emptyAddPerson" class="primary" type="button">Add first person</button>`;
+      document.getElementById('closeProfile').addEventListener('click', () => {
+        profileOpen = false;
+        renderTree();
+      });
+      document.getElementById('emptyAddPerson').addEventListener('click', () => startCreatePerson());
+      return;
+    }
+    if (profileMode === 'edit') {
+      aside.innerHTML = renderPersonForm('edit', item);
+      document.getElementById('personForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        savePersonForm('edit');
+      });
+      document.getElementById('cancelPersonEdit').addEventListener('click', () => {
+        profileMode = 'view';
+        createContext = null;
+        renderTree();
+      });
+      document.getElementById('deletePerson')?.addEventListener('click', deleteSelectedPerson);
+      return;
+    }
     const marriage = item?.marriage;
     const migration = item?.migration;
+    const parents = parentsOf(item).map((id) => person(id)).filter(Boolean);
+    const children = tree.people.filter((candidate) => parentsOf(candidate).includes(item.id));
     aside.innerHTML = `
       <div class="profile-head">
         <p class="eyebrow">Profile card</p>
         <button class="ghost small" id="closeProfile" type="button">Hide</button>
       </div>
       <h3>${escapeHtml(fullName(item))}</h3>
+      <div class="profile-actions">
+        <button id="editPerson" class="primary small" type="button">Edit profile</button>
+        <button id="addParentFromProfile" class="small" type="button">Add parent</button>
+        <button id="addChildFromProfile" class="small" type="button">Add child</button>
+      </div>
       <dl>
+        <dt>Gender</dt><dd>${escapeHtml(item.gender || 'Not recorded')}</dd>
         <dt>Birth date</dt><dd>${escapeHtml(formatDate(item.birth?.date))}</dd>
         <dt>Birth place</dt><dd>${escapeHtml(item.birth?.place || 'Unknown')}</dd>
         <dt>Death date</dt><dd>${escapeHtml(formatDate(item.death?.date))}</dd>
         <dt>Death place</dt><dd>${escapeHtml(item.death?.place || 'Unknown')}</dd>
         <dt>Maiden name</dt><dd>${escapeHtml(item.name.maiden || 'Not applicable / unknown')}</dd>
         <dt>Married names</dt><dd>${escapeHtml((item.name.marriedNames || []).join(', ') || 'None recorded')}</dd>
+        <dt>Parents</dt><dd>${escapeHtml(parents.map(fullName).join(', ') || 'Unknown')}</dd>
+        <dt>Children</dt><dd>${escapeHtml(children.map(fullName).join(', ') || 'None recorded')}</dd>
         <dt>Marriage date</dt><dd>${escapeHtml(formatDate(marriage?.date))}</dd>
         <dt>Marriage place</dt><dd>${escapeHtml(marriage?.place || 'None recorded')}</dd>
+        <dt>Residence</dt><dd>${escapeHtml((item.residences || []).map((fact) => [formatDate(fact.date), fact.place].filter(Boolean).join(', ')).join('; ') || 'None recorded')}</dd>
         <dt>Migration</dt><dd>${escapeHtml(migration ? `${migration.from} to ${migration.to}, ${formatDate(migration.date)}` : 'None recorded')}</dd>
         <dt>Notes</dt><dd>${escapeHtml(item.notes || 'No notes')}</dd>
       </dl>
@@ -591,6 +1059,9 @@ import * as THREE from './node_modules/three/build/three.module.js';
       profileOpen = false;
       renderTree();
     });
+    document.getElementById('editPerson').addEventListener('click', startEditPerson);
+    document.getElementById('addParentFromProfile').addEventListener('click', () => startCreatePerson({ childId: item.id, role: 'parent' }));
+    document.getElementById('addChildFromProfile').addEventListener('click', () => startCreatePerson({ parentId: item.id, role: 'child' }));
     document.getElementById('focusPerson').addEventListener('click', () => setTreeRoot(item.id));
   }
 
@@ -805,7 +1276,7 @@ import * as THREE from './node_modules/three/build/three.module.js';
       parents: parentsOf(item),
       spouses: item.marriage?.spouseId ? [item.marriage.spouseId] : [],
       children: [],
-      source: 'sample'
+      source: hasLocalTree() ? 'local' : 'sample'
     }));
     const byId = new Map(people.map((item) => [item.id, item]));
     people.forEach((item) => item.parents.forEach((parentId) => byId.get(parentId)?.children.push(item.id)));
@@ -2424,6 +2895,13 @@ import * as THREE from './node_modules/three/build/three.module.js';
       if (!family.marriage && marriage) family.marriage = marriage;
       return family;
     }
+    function addGedcomFact(tag, fact) {
+      if (!fact) return;
+      text += `1 ${tag}\n`;
+      if (fact.date) text += `2 DATE ${gedcomDateValue(fact.date)}\n`;
+      if (fact.place) text += `2 PLAC ${fact.place}\n`;
+      if (fact.confidence) text += `2 NOTE Confidence: ${fact.confidence}\n`;
+    }
     tree.people.forEach((item) => {
       if (item.marriage?.spouseId) addFamily([item.id, item.marriage.spouseId], [], item.marriage);
     });
@@ -2440,14 +2918,24 @@ import * as THREE from './node_modules/three/build/three.module.js';
     });
     let text = '0 HEAD\n1 GEDC\n2 VERS 7.0\n1 SOUR Roots\n1 CHAR UTF-8\n';
     tree.people.forEach((item) => {
-      text += `0 ${individualIds.get(item.id)} INDI\n1 NAME ${item.name.first || ''} /${item.name.last || ''}/\n`;
+      const given = [item.name.first, item.name.middle].filter(Boolean).join(' ');
+      text += `0 ${individualIds.get(item.id)} INDI\n1 NAME ${given || ''} /${item.name.last || ''}/\n`;
+      if (item.name.maiden && item.name.maiden !== item.name.last) text += `1 NAME ${given || ''} /${item.name.maiden}/\n2 TYPE birth\n`;
+      (item.name.marriedNames || []).forEach((surname) => { text += `1 NAME ${given || ''} /${surname}/\n2 TYPE married\n`; });
       if (item.gender) text += `1 SEX ${item.gender === 'female' ? 'F' : item.gender === 'male' ? 'M' : 'U'}\n`;
       (personFamiliesAsSpouse.get(item.id) || []).forEach((famId) => { text += `1 FAMS ${famId}\n`; });
       if (personFamiliesAsChild.has(item.id)) text += `1 FAMC ${personFamiliesAsChild.get(item.id)}\n`;
-      if (item.birth) text += `1 BIRT\n2 DATE ${gedcomDateValue(item.birth.date)}\n2 PLAC ${item.birth.place}\n`;
-      if (item.death) text += `1 DEAT\n2 DATE ${gedcomDateValue(item.death.date)}\n2 PLAC ${item.death.place}\n`;
-      (item.residences || []).forEach((residence) => { text += `1 RESI\n2 DATE ${gedcomDateValue(residence.date)}\n2 PLAC ${residence.place}\n`; });
-      if (item.migration) text += `1 IMMI\n2 DATE ${gedcomDateValue(item.migration.date)}\n2 PLAC ${item.migration.to || item.migration.place || ''}\n`;
+      addGedcomFact('BIRT', item.birth);
+      addGedcomFact('DEAT', item.death);
+      (item.residences || []).forEach((residence) => addGedcomFact('RESI', residence));
+      if (item.migration) {
+        text += '1 IMMI\n';
+        if (item.migration.date) text += `2 DATE ${gedcomDateValue(item.migration.date)}\n`;
+        if (item.migration.to || item.migration.place) text += `2 PLAC ${item.migration.to || item.migration.place}\n`;
+        if (item.migration.from) text += `2 NOTE From: ${item.migration.from}\n`;
+        if (item.migration.confidence) text += `2 NOTE Confidence: ${item.migration.confidence}\n`;
+      }
+      if (item.notes) text += `1 NOTE ${item.notes.replace(/\n+/g, ' ')}\n`;
     });
     families.forEach((family) => {
       text += `0 ${family.id} FAM\n`;
@@ -2457,7 +2945,13 @@ import * as THREE from './node_modules/three/build/three.module.js';
         text += `1 ${tag} ${individualIds.get(spouseId)}\n`;
       });
       family.children.forEach((childId) => { text += `1 CHIL ${individualIds.get(childId)}\n`; });
-      if (family.marriage) text += `1 MARR\n2 DATE ${gedcomDateValue(family.marriage.date)}\n2 PLAC ${family.marriage.place}\n`;
+      if (family.marriage) {
+        text += '1 MARR\n';
+        if (family.marriage.date) text += `2 DATE ${gedcomDateValue(family.marriage.date)}\n`;
+        if (family.marriage.place) text += `2 PLAC ${family.marriage.place}\n`;
+        if (family.marriage.confidence) text += `2 NOTE Confidence: ${family.marriage.confidence}\n`;
+        if (family.marriage.divorce) addGedcomFact('DIV', family.marriage.divorce);
+      }
     });
     return `${text}0 TRLR\n`;
   }
@@ -2471,9 +2965,14 @@ import * as THREE from './node_modules/three/build/three.module.js';
     URL.revokeObjectURL(link.href);
   }
   function renderExport() {
-    app.innerHTML = `<section class="panel"><p class="eyebrow">Export</p><h2>Keep the family tree portable</h2><p class="lede">Roots should help you move your tree between local backups, Ancestry, RootsMagic, FamilySearch-style workflows, Gramps, Family Tree Maker, and other genealogy tools. Journey is the signature replay; GEDCOM is the durable interchange format.</p><div class="downloads"><button id="gedcom">Download sample GEDCOM</button><button id="gedcomx">Download sample GEDCOM X-style JSON</button></div><p class="badge warn">Review living-person and private-source details before exporting or sharing a real tree.</p></section>`;
-    document.getElementById('gedcom').addEventListener('click', () => download('roots-sample.ged', buildGedcom(), 'text/plain'));
-    document.getElementById('gedcomx').addEventListener('click', () => download('roots-sample.gedcomx.json', JSON.stringify({ persons: tree.people, relationships: tree.relationships }, null, 2), 'application/json'));
+    app.innerHTML = `<section class="panel"><p class="eyebrow">Export</p><h2>Keep the family tree portable</h2><p class="lede">Roots should help you move your tree between local backups, Ancestry, RootsMagic, FamilySearch-style workflows, Gramps, Family Tree Maker, and other genealogy tools. Journey is the signature replay; GEDCOM is the durable interchange format.</p><p class="save-state">${escapeHtml(localTreeStatus())}</p><div class="downloads"><button id="gedcom">Download local GEDCOM</button><button id="gedcomx">Download GEDCOM X-style JSON</button><button id="resetExportTree" class="ghost" type="button">Reset sample</button></div><p class="badge warn">Review living-person and private-source details before exporting or sharing a real tree.</p></section>`;
+    document.getElementById('gedcom').addEventListener('click', () => download('roots-local-tree.ged', buildGedcom(), 'text/plain'));
+    document.getElementById('gedcomx').addEventListener('click', () => download('roots-local-tree.gedcomx.json', JSON.stringify({ metadata: tree.project, persons: tree.people, relationships: tree.relationships }, null, 2), 'application/json'));
+    document.getElementById('resetExportTree').addEventListener('click', () => {
+      if (!confirm('Reset the browser-local Roots tree back to the sample data?')) return;
+      resetLocalTree();
+      renderExport();
+    });
   }
 
   setView('start');
