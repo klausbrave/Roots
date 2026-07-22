@@ -2,6 +2,22 @@
 
 Roots is a local-first AI-assisted genealogy starter kit. It helps you build your first family tree from what you know, import a GEDCOM if you already have one, and grow the tree from evidence rather than guesses while keeping private family data on your machine.
 
+## See Roots in Action
+
+[Open the live fictional demo](https://roots-navy.vercel.app/#start)
+
+### Start with people and what you know
+
+![Roots Start screen with a first-family-tree workflow and reusable AI prompt](assets/screenshots/roots-start.png)
+
+### Build and refine the tree locally
+
+![Roots Tree screen with pedigree navigation, browser-local CRUD, and a fictional profile](assets/screenshots/roots-tree.png)
+
+### Replay the family story across generations
+
+![Roots Journey screen with an interactive globe, chronology, and fictional sample family](assets/screenshots/roots-journey.png)
+
 ## Run It
 
 ```bash
