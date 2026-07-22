@@ -137,15 +137,10 @@ function shortPlace(name) {
 // 2. LINEAGE COLORS
 // ------------------------------------------------------------
 const LINE_COLORS = {
-  bravenboer: "#f2a65a", lems: "#d68f4f", schrijver: "#c9884a", scholtz: "#bd7c42",
-  kales: "#ecd06f", vroom: "#dfc35f",
-  dykes: "#6fb3e8", stirling: "#5fa3d8",
-  morrissey: "#7fd98f",
-  connell: "#ef8fae", butcher: "#e26d8f", farrar: "#c95f80",
-  johnson: "#b48ae8",
-  byrns: "#62dcc8", byrnes: "#62dcc8", rennie: "#4fbfae",
-  hawkins: "#52c4b0",
-  funnell: "#9aa7c7",
+  ellis: "#f2a65a",
+  rangi: "#62dcc8",
+  morgan: "#6fb3e8",
+  "de vries": "#ecd06f",
 };
 function lineColor(person) {
   const key = String((person.name && (person.name.maiden || person.name.last)) || "").toLowerCase();

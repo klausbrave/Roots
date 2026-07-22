@@ -1,5 +1,3 @@
-import * as THREE from './node_modules/three/build/three.module.js';
-
 (function () {
   const sampleTree = window.ROOTS_SAMPLE_TREE;
   const storageKey = 'roots.localTree.v1';
@@ -398,7 +396,10 @@ import * as THREE from './node_modules/three/build/three.module.js';
     renderTree();
   }
 
-  function setView(view) {
+  const validViews = new Set(['start', 'tree', 'journey', 'review', 'workers', 'sources', 'export']);
+
+  function setView(view, { syncUrl = true } = {}) {
+    if (!validViews.has(view)) view = 'start';
     setDynamicCleanups();
     document.body.classList.remove('roots-journey-active');
     navButtons.forEach((button) => button.classList.toggle('active', button.dataset.view === view));
@@ -410,8 +411,10 @@ import * as THREE from './node_modules/three/build/three.module.js';
     if (view === 'workers') renderWorkers();
     if (view === 'sources') renderSources();
     if (view === 'export') renderExport();
+    if (syncUrl) history.replaceState(null, '', `${location.pathname}${location.search}#${view}`);
   }
   navButtons.forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
+  window.addEventListener('hashchange', () => setView(location.hash.slice(1), { syncUrl: false }));
 
   function renderStart() {
     const prompt = 'Help me build my first family tree in Roots. Read PROJECT.md and AGENTS.md. Start from what I know or an imported GEDCOM. Plan who to add first, what to ask relatives, which records matter for my country, which claims remain uncertain, and what would improve the Journey. Keep private details local and never promote guesses as facts.';
@@ -2975,5 +2978,5 @@ import * as THREE from './node_modules/three/build/three.module.js';
     });
   }
 
-  setView('start');
+  setView(validViews.has(location.hash.slice(1)) ? location.hash.slice(1) : 'start', { syncUrl: false });
 })();

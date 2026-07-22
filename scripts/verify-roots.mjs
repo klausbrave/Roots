@@ -33,7 +33,7 @@ for (const file of required) {
 }
 for (const token of denied) if (combined.includes(token)) fail('Denied private token appears in public starter: ' + token);
 const safetyExtensions = new Set(['.html', '.js', '.json', '.md', '.mjs', '.txt', '.css', '.ged']);
-const safetyExclusions = new Set(['.git', 'node_modules', '.playwright-cli', 'output', 'dist']);
+const safetyExclusions = new Set(['.git', 'node_modules', '.playwright-cli', 'output', 'dist', 'videos']);
 async function publicTextFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];

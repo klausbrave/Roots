@@ -5,6 +5,7 @@
   "description": "Local-first AI-assisted genealogy starter kit.",
   "type": "module",
   "scripts": {
+    "build:demo": "node scripts/build-demo.mjs",
     "dev": "python3 -m http.server 8350",
     "verify": "node scripts/verify-roots.mjs"
   },
