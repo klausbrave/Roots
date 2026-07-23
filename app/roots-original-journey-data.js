@@ -45,6 +45,8 @@
       const title = data.meta?.title || data.meta?.sourceName || "GEDCOM replay";
       context.textContent = "Family Journey · " + title;
     }
+    document.getElementById("roots-sample")?.classList.toggle("active", data.meta?.source !== "gedcom");
+    document.getElementById("roots-imported")?.classList.toggle("active", data.meta?.source === "gedcom");
 
     const input = document.getElementById("roots-gedcom-input");
     input?.addEventListener("change", async (event) => {
@@ -56,6 +58,10 @@
 
     document.getElementById("roots-sample")?.addEventListener("click", () => {
       window.parent.ROOTS_JOURNEY_RESET_SAMPLE?.();
+    });
+
+    document.getElementById("roots-imported")?.addEventListener("click", () => {
+      window.parent.ROOTS_JOURNEY_USE_IMPORTED?.();
     });
   });
 })();

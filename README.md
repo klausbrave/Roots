@@ -32,7 +32,7 @@ Open:
 http://127.0.0.1:8350
 ```
 
-No account, database, or cloud service is required for the starter demo. Manual edits are saved in this browser with `localStorage`; download GEDCOM or JSON from Export when you want a portable file backup.
+No account, database, or cloud service is required for the starter demo. Manual edits and imported GEDCOM trees are saved in this browser with `localStorage`; download GEDCOM or JSON from Export when you want a portable file backup.
 
 ## Start With This AI Prompt
 
@@ -54,14 +54,14 @@ Then help me replace the sample people with my parents and grandparents.
 ## What Roots Gives You
 
 - A simple local app: Start, Journey, Tree, Review, Workers, Sources, Export.
-- A family-tree-first operating loop: start from scratch or import GEDCOM, inspect, research, replay, export.
-- A feature-parity Three.js Journey player with cast, feed, legend, inferred routes, unresolved-place review, and local GEDCOM playback.
+- A family-tree-first operating loop: start from scratch or import GEDCOM into one active browser-local tree, inspect, research, replay, export.
+- A feature-parity Three.js Journey player with cast, feed, legend, inferred routes, unresolved-place review, and playback of the same active tree used everywhere else.
 - Pedigree, fan, and list TreeView modes with searchable, filterable, sortable person records, profile cards, and browser-local CRUD for people, parent links, marriage, residence, migration, notes, confidence, and GEDCOM-ready facts.
 - An evidence Review queue with claims, citations, source quality, proof gaps, contradictions, negative searches, acceptance/falsification rules, and browser-local human decisions.
 - Background worker cards for AI-assisted research jobs that produce tree upgrade candidates with stop conditions.
 - Source-pack templates for different countries and record types that explain which fields and Journey gaps each source can improve.
 - Family interview prompts so relatives can supply memories and documents.
-- Optional GEDCOM import/playback plus GEDCOM and GEDCOM X-style JSON export examples.
+- Browser-local GEDCOM import shared by Pedigree, Fan, List, Journey, profile editing, and Export, plus reversible Sample/My tree switching.
 - Privacy rules that prevent AI workers from silently turning guesses into facts.
 
 ## Why It Exists
@@ -80,22 +80,22 @@ Demo story:
 
 1. Clone and run locally.
 2. Copy the first AI prompt.
-3. Add or edit the first people in Tree, or load `examples/sample.ged` in Journey and watch the initial replay.
+3. Add or edit the first people in Tree, or upload `examples/sample.ged` from Tree or Journey and inspect the synchronized result.
 4. Use Pedigree, Fan, and List views to spot weak facts.
 5. Use worker briefs to frame source orders, research tasks, and family questions.
 6. Review citations, contradictions, negative searches, and proof gaps before accepting tree upgrades.
 7. Download the edited GEDCOM or GEDCOM X-style JSON as the portable artifact.
 8. Replay the improved births, marriages, inferred moves, migrations, residences, and deaths across the globe.
 
-## GEDCOM Journey Player
+## GEDCOM Import and Journey Player
 
-Open Journey and use **Load GEDCOM** to parse a local `.ged` file in the browser. Roots does not upload the file; it builds an in-memory timeline from `INDI` and `FAM` records, including `BIRT`, `DEAT`, `RESI`, `CENS`, `IMMI`, `EMIG`, `MARR`, `DIV`, `FAMC`, and `FAMS`. Places are resolved through a starter local gazetteer; unresolved places appear in the Journey legend so contributors can extend country packs.
+Use **Upload GEDCOM** in Tree or **Load GEDCOM** in Journey to replace the active browser-local working tree. Roots does not upload the file. It parses `INDI` and `FAM` records, including `BIRT`, `DEAT`, `RESI`, `CENS`, `IMMI`, `EMIG`, `MARR`, `DIV`, `FAMC`, and `FAMS`, then projects that one tree into Pedigree, Fan, List, profiles, Journey, and Export. Places are resolved through a starter local gazetteer; unresolved places remain visible in Journey so contributors can extend country packs.
 
-This is the signature replay surface. Tree views help build and refine the family tree, workers help research missing or weak facts, source packs guide country-specific acquisition, and exports keep the upgraded tree portable.
+The imported tree persists in the current browser profile. Use **Sample** and **My tree** in Journey, or **Use sample** and **Use imported tree** in Tree, to switch without discarding the saved import. Resetting the sample restores the same fictional relationship graph across Tree and Journey.
 
 ## Editing Model
 
-The starter app is intentionally browser-only. Tree CRUD writes to `localStorage` so a person can add, update, and delete people locally without an account or server. Those edits flow through Tree, Journey, and Export in the same session and browser profile.
+The starter app is intentionally browser-only. Tree CRUD and GEDCOM import write to `localStorage` so a person can add, update, delete, or import people locally without an account or server. Those changes flow through Tree, Journey, and Export in the same session and browser profile.
 
 For real projects, treat downloaded GEDCOM or JSON as the durable backup until you add a file-backed or Git-backed persistence layer. Workers should still produce review candidates; they should not silently mutate canonical facts.
 
@@ -112,7 +112,7 @@ index.html                 app shell
 styles.css                 visual design
 app.js                     app logic and demo rendering
 data/sample-tree.js        fictional sample family and source packs
-examples/sample.ged         fictional GEDCOM fixture for Journey playback
+examples/sample.ged         fictional GEDCOM fixture for synchronized import
 docs/codex-workers.md      AI worker rules and prompts
 docs/source-packs.md       country/source-pack model
 docs/demo-video-script.md  three-minute demo script

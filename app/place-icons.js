@@ -85,7 +85,7 @@ const ICONS = {
     '<path d="M9.4 15.6V4.8M15.2 15.6V7"/>' +
     '<path d="M9.4 5.4 5.6 12.6h3.8zM9.4 5.4l3.9 7.2H9.4zM15.2 7.6l3.1 5h-3.1z"/>',
 
-  // Melbourne / Victoria — Southern Cross
+  // Australia — Southern Cross
   "southern-cross":
     '<g fill="currentColor" stroke="none">' +
     star4(12, 4, 2.5) + star4(5.6, 10.8, 2.5) + star4(18.4, 8.8, 2.5) +
@@ -108,7 +108,7 @@ const TITLES = {
   "tudor-rose": "England",
   thistle: "Scotland",
   ship: "Tasmania",
-  "southern-cross": "Victoria, Australia",
+  "southern-cross": "Australia",
   compass: "",
 };
 
