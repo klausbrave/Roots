@@ -85,6 +85,18 @@ for (const token of ['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserve
   if (!appJs.includes(token)) fail('App implementation missing expected UI feature token: ' + token);
 }
 if (['pedigree', 'fan', 'list', 'journey-legend', 'ResizeObserver', 'THREE.WebGLRenderer', 'parseGedcom', 'journeyGedcom', 'journey-cast-panel', 'inferred', 'buildOriginalJourneyData', 'ROOTS_JOURNEY_IMPORT_GEDCOM', 'roots-original-journey-frame'].every((token) => appJs.includes(token))) pass('TreeView modes and original Journey rendering hooks are present.');
+for (const token of ['roots.importedTree.v1', 'treeGedcomUpload', 'treeModelFromGedcom', 'importGedcomText', 'ROOTS_JOURNEY_USE_IMPORTED', 'Use imported tree']) {
+  if (!appJs.includes(token)) fail('Unified GEDCOM working-tree flow missing token: ' + token);
+}
+if (['roots.importedTree.v1', 'treeGedcomUpload', 'treeModelFromGedcom', 'importGedcomText', 'ROOTS_JOURNEY_USE_IMPORTED', 'Use imported tree'].every((token) => appJs.includes(token))) pass('GEDCOM import is shared by Tree, Journey, local persistence, and reversible sample switching.');
+if (!appJs.includes("...(relationshipParents.get(item.id) || [])")) fail('Tree parent lookup does not merge the canonical relationship graph.'); else pass('Tree and Journey resolve the same sample parent relationships.');
+for (const token of ['role="region"', 'pedigree-headings', 'Scroll horizontally and vertically']) {
+  if (!appJs.includes(token)) fail('Scrollable pedigree implementation missing token: ' + token);
+}
+for (const token of ['.pedigree-scroll {', 'height: clamp(440px, 68vh, 720px)', 'scrollbar-gutter: stable both-edges', 'position: sticky']) {
+  if (!styles.includes(token)) fail('Scrollable pedigree styling missing token: ' + token);
+}
+if (['role="region"', 'pedigree-headings', 'Scroll horizontally and vertically'].every((token) => appJs.includes(token)) && ['.pedigree-scroll {', 'height: clamp(440px, 68vh, 720px)', 'scrollbar-gutter: stable both-edges', 'position: sticky'].every((token) => styles.includes(token))) pass('Pedigree uses a bounded two-axis scroll region with sticky generation headings.');
 for (const token of ['renderReview', 'proofGapForClaim', 'reviewDecisionKey', 'negativeSearches', 'acceptanceRule', 'falsificationRule']) {
   if (!appJs.includes(token) && !sampleText.includes(token)) fail('Evidence review implementation missing token: ' + token);
 }

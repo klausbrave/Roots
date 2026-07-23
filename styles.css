@@ -154,7 +154,24 @@ main { width: min(100%, 1440px); margin: 0 auto; padding: clamp(16px, 3vw, 28px)
   gap: 8px;
   min-width: min(100%, 360px);
 }
-.tree-header-actions button { min-width: 0; }
+.tree-header-actions button, .tree-file-button { min-width: 0; }
+.tree-file-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-strong);
+  color: var(--ink);
+  padding: 10px 13px;
+  font-weight: 760;
+  cursor: pointer;
+}
+.tree-file-button:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tree-file-button:focus-within { outline: 3px solid #2f7c6e; outline-offset: 2px; }
+.tree-file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .tree-workspace { min-width: 0; }
 .tree-mode-list {
   grid-template-columns: minmax(0, 1fr);
@@ -276,52 +293,73 @@ button.danger:hover {
   color: white;
 }
 .pedigree-scroll, .fan-scroll, .table-scroll { width: 100%; overflow: auto; }
-.pedigree-scroll { min-height: 470px; }
+.pedigree-scroll {
+  height: clamp(440px, 68vh, 720px);
+  min-height: 0;
+  max-width: 100%;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-color: rgba(224, 173, 72, 0.56) rgba(224, 173, 72, 0.08);
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.pedigree-scroll:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
 .pedigree-chart { position: relative; min-width: 100%; }
+.pedigree-headings {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 36px;
+  background: #03100d;
+  pointer-events: none;
+}
 .pedigree-wires { position: absolute; inset: 0; pointer-events: none; }
-.wire { fill: none; stroke: #97a79b; stroke-width: 2; }
+.wire { fill: none; stroke: #97a79b; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .wire-gap { stroke-dasharray: 5 5; stroke: #b79048; }
 .generation-label {
   position: absolute;
-  top: 0;
+  top: 2px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 820;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-align: center;
 }
 .pedigree-slot { position: absolute; }
 .pedigree-card {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 64px;
+  gap: 6px;
+  min-height: 46px;
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fffdf8;
-  padding: 8px 10px;
+  padding: 5px 7px;
   cursor: pointer;
   box-shadow: 0 8px 18px rgba(31, 42, 36, 0.08);
 }
 .pedigree-card:hover, .pedigree-card.selected { border-color: var(--accent); outline: 3px solid var(--accent-soft); }
 .pedigree-card.research-gap { border-style: dashed; background: #fff8e7; box-shadow: none; cursor: default; }
 .avatar {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: #e7efe9;
   color: var(--accent);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 850;
 }
 .card-text { min-width: 0; }
-.card-text strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.card-text span { display: block; color: var(--muted); font-size: 12px; }
+.card-text strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.2; }
+.card-text span { display: block; color: var(--muted); font-size: 10px; line-height: 1.2; }
 .fan-controls {
   position: sticky;
   top: 0;
@@ -1306,7 +1344,7 @@ td span { display: block; color: var(--muted); font-size: 12px; }
   .section-header { flex-direction: column; align-items: stretch; }
   .section-header > button { width: 100%; }
   .tree-header-actions { justify-content: stretch; min-width: 0; }
-  .tree-header-actions button { flex: 1 1 140px; }
+  .tree-header-actions button, .tree-file-button { flex: 1 1 140px; }
   .tree-stage { min-height: 430px; }
   .pedigree-scroll { min-height: 390px; }
   .profile dl { grid-template-columns: 1fr; }
@@ -2011,6 +2049,7 @@ main {
 }
 .tree-stage[data-mode="pedigree"],
 .tree-stage[data-mode="list"] { padding: 16px; }
+.tree-stage[data-mode="pedigree"] { min-height: 0; overflow: hidden; padding: 0; }
 .mode-tabs { padding: 5px; border: 1px solid var(--line); border-radius: 999px; width: fit-content; }
 .mode-tabs button { min-width: 100px; border: 0; }
 .mode-tabs button.active { background: var(--gold); color: var(--deep); }
@@ -2024,18 +2063,18 @@ main {
 .wire { stroke: rgba(101, 201, 189, 0.54); }
 .wire-gap { stroke: var(--gold); }
 .pedigree-card {
-  min-height: 72px;
+  min-height: 46px;
   border-color: rgba(224, 173, 72, 0.3);
-  border-radius: 12px;
-  background: #0a1d18;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+  border-radius: 8px;
+  background: #231f1b;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
 }
 .pedigree-card:hover,
-.pedigree-card.selected { border-color: var(--gold); outline-color: var(--gold-soft); background: #102b23; }
+.pedigree-card.selected { border-color: var(--gold); outline-color: var(--gold-soft); background: #2b261f; }
 .pedigree-card.research-gap { background: #17180f; }
-.avatar { background: rgba(101, 201, 189, 0.12); color: var(--accent); }
-.card-text strong { color: var(--ink); font-family: var(--serif); font-size: 15px; font-weight: 500; }
-.card-text span { color: var(--accent); }
+.avatar { background: rgba(224, 173, 72, 0.3); color: #e9d5a4; }
+.card-text strong { color: var(--ink); font-family: var(--sans); font-size: 11px; font-weight: 760; }
+.card-text span { color: var(--muted); }
 
 .fan-controls { padding: 14px; }
 .fan-settings,
